@@ -119,6 +119,8 @@ Deploys the $stage stage into $(aws_target), region us-east-1:
   - An ECR repository per app in the apps project, the first time any stage deploys.
   - Two Lambda functions behind API Gateway, and two Fargate services.
   - In dev, an ECR repository for the developer sandboxes' workspace image, and the image.
+  - In dev, one Fargate service per automation in automations.yaml, on the dev cluster, and
+    Jimmy, the SRE agent, when ANTHROPIC_API_KEY is set.
   - IAM roles and security groups for all of it.
 Cost: $cost.
 Remove it with: ./bootstrap.sh teardown
@@ -443,10 +445,35 @@ onboard() {
 # automation_params <automation>: its settings from automations.yaml, with
 # group names swapped for the IDs the forms take.
 automation_params() {
-  echo ". + $(python3 -c 'import json, sys, yaml; print(json.dumps(yaml.safe_load(open(sys.argv[1]))[sys.argv[2]]))' "$HERE/automations.yaml" "$1")
+  local swaps='{}'
+  [ "$1" != stash-sync ] || swaps=$(stash_sync_swaps)
+  echo ". + $(python3 -c '
+import json, re, sys, yaml
+params = yaml.safe_load(open(sys.argv[1]))[sys.argv[2]]
+for pattern, value in json.loads(sys.argv[3]).items():
+    params["config"] = re.sub(pattern, value, params["config"])
+print(json.dumps(params))' "$HERE/automations.yaml" "$1" "$swaps")
     | $(cd "$HERE" && tofu output -json group_ids) as \$ids
     | if (.config | type) == \"object\" and .config.sandboxes then .config.sandboxes |= map(.group = (\$ids[.group] // .group)) end
     | if (.config | type) == \"object\" and .config.exempt_groups then .config.exempt_groups |= map(\$ids[.] // .) end"
+}
+
+# stash-sync's config names Tendwell's own load balancer, API, account and
+# organization. stash_sync_swaps prints regex -> replacement pairs that point
+# them at this organization's, read from the platform's and visits' resources.
+stash_sync_swaps() {
+  local org cluster api
+  org=$(org_id)
+  cluster=$(mass resource get platform-dev-cluster.cluster -o json | jq .payload)
+  api=$(mass resource get visits-dev-api.api -o json | jq -r .payload.id)
+  [ "$org" = tendwell-health ] ||
+    log "warning: stash-sync's target groups and NAT instance ID in automations.yaml are Tendwell's; replace them with this account's"
+  jq -n --arg org "$org" --arg api "$api" --argjson c "$cluster" '{
+    "tendwell-health-": "\($org)-",
+    "-[0-9]{12}\\b": "-\($c.arn | split(":")[4])",
+    "app/tf-lb-[0-9a-f]+/[0-9a-f]+": ($c.load_balancer.arn | sub("^.*:loadbalancer/"; "")),
+    "ApiId: [a-z0-9]+": "ApiId: \($api)"
+  }'
 }
 
 # set_secret <instance> <name> <value>. The value travels in the environment
@@ -672,9 +699,9 @@ PLAN
 teardown_plan() {
   cat <<PLAN
 Deletes Tendwell Health from your Massdriver organization and $(aws_target):
-  - Empties the S3 buckets, then decommissions every instance in billing, care, visits and
-    platform, dev and prod, then each app's registry and codebase in apps, then every developer
-    sandbox. Their data is gone for good: databases take no final snapshot.
+  - Empties the S3 buckets, then decommissions every developer sandbox, every instance in
+    billing, care, visits and platform, dev and prod, the automations and Jimmy, then each app's
+    registry and codebase in apps. Their data is gone for good: databases take no final snapshot.
   - Destroys what bootstrap.tf made: projects, environments, groups, policies, credentials,
     the onboarding service account, bundle grants, attributes and organization settings.
   - Disconnects the AWS Cost and Usage Reports integration and deletes the report, its bucket
@@ -859,8 +886,9 @@ $(costs_plan)
 In your Massdriver organization: defines the team and data_classification attributes and sets
 them as default tags, turns off granting new bundles to every project, creates a
 repository and access grant for every bundle, publishes the catalog and the Tendwell apps, then
-creates the platform, apps, visits, care and billing projects, their environments, five groups
-with their policies, and the AWS credentials.
+creates the platform, automations, sreagent, apps, visits, care, billing and sandboxes projects,
+their environments, six groups with their policies, the service accounts the automations, Jimmy,
+app onboarding and the sandboxes use, and the AWS credentials.
 
 $(stage_plan "$stage")
 

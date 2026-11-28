@@ -84,9 +84,23 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 | stale-proposals | Weekday mornings, a digest of proposals that have waited more than 24 hours. |
 | stash-sync | Every 2 minutes, copies CloudWatch metrics into each instance's health, usage and traffic widgets. |
 | log-results | Reads each deployment's logs and shows the OpenTofu step, its changes and Checkov findings on the deployment. |
-| leaderboard | The "MAX LOC" leaderboard on visits-dev, from a fixed list until Tendwell's pull requests score it. |
-| oncall | The on-call card on visits-dev, from a fixed list until Tendwell has a PagerDuty or incident.io schedule. |
+| leaderboard | A leaderboard per team on every environment ("MAX LOC" on visits), from fixed lists until Tendwell's pull requests score them. |
+| oncall | The on-call card on every environment, a rotation per team and stage, from fixed lists until Tendwell has a PagerDuty or incident.io schedule. |
 | scorecards | Scores each deployed visits, care and billing instance for production readiness, and each dev instance for hygiene, from drift, Checkov, tests, vulnerabilities, git source, alarms, deploys, on-call and ownership. Rolls the scores up to environments and projects, and compares each prod environment with its dev. |
+
+### Who writes the stash
+
+| Key | Written by |
+|---|---|
+| `md/v1/health`, `md/v1/usage`, `md/v1/traffic` on the dev instances, and `md/v1/links` on visits-dev, care-dev and billing-dev | stash-sync |
+| Deployment results: `md/v1/step/src`, `md/v1/changes/src`, `md/v1/compliance/src` | log-results |
+| `md/v1/drift` on instances, and `md/v1/changes/drift` on its plans | drift |
+| `md/v1/release` | upgrade-train |
+| `md/v1/step/<automation>` on the deployments they start | rollback-on-failure, autodeploy-downstream, chaos-monkey |
+| Scorecards and their facts: `md/v1/scorecard/*`, `md/v1/delivery`, `md/v1/reliability`, `md/v1/currency`, `md/v1/pending`, `md/v1/parity`, `md/v1/ownership` | scorecards |
+| `md/v1/leaderboard`, `md/v1/oncall` | leaderboard and oncall, on every environment in automations.yaml: one board and one rotation per team, with each prod rotation escalating to Platform Engineering |
+
+`md/v1/source` comes from github-deployments, which Tendwell doesn't run yet, so scorecards' `from-git` check stays unknown.
 
 ## Stand it up
 

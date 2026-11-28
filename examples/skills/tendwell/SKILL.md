@@ -75,12 +75,26 @@ Things that bite:
 | chaos-monkey | `curl -X POST -H "Authorization: Bearer $CHAOS_TOKEN" "https://chaos-monkey.dev.$DOMAIN/chaos-monkey/run?strategy=preset"` (also `merge`, `mutate`, `gibberish`) | One PLAN on a random visits, care or billing dev instance with made-up params, and `md/v1/step/chaos-monkey` on it. Gibberish is usually refused by the bundle's schema, and the log says so. |
 | stash-sync | `demo/sim.sh traffic 5` | `md/v1/health`, `md/v1/usage` and `md/v1/traffic` on the dev instances, rewritten every two minutes. |
 | log-results | Deploy, plan or break any instance. | `md/v1/step/src`, `md/v1/changes/src` and `md/v1/compliance/src` on the deployment. A failed step's message is the OpenTofu error. |
-| leaderboard | Nothing to do: it writes a fixed list every 15 minutes. Check with `mass alpha stash get visits-dev.md/v1/leaderboard`. | The leaderboard card on visits-dev, "Most deploys this week", with five people and their avatars. Each write lasts three intervals, so the card empties about 45 minutes after the automation stops. A route with `pull_requests` instead of `static` scores real pull requests once the instance has a `GITHUB_TOKEN` secret. |
-| oncall | Nothing to do: it writes a fixed list every two minutes. Check with `mass alpha stash get visits-dev.md/v1/oncall`. | The on-call card on visits-dev, "Visits on call", with Dana Smith (primary) and Lee Park (secondary). Each write lasts three intervals, so the card empties about six minutes after the automation stops. A `pagerduty` or `incident_io` route reads a real schedule once the instance has `PAGERDUTY_TOKEN` or `INCIDENT_IO_API_KEY`. |
+| leaderboard | Nothing to do: it writes a fixed list every 15 minutes. Check with `mass alpha stash get visits-dev.md/v1/leaderboard`. | A leaderboard card on every environment, one per team: "⚡ MAX LOC ⚡" on visits, "Most tests added" on care, "Most reviews" on billing, "Most deploys" on platform and apps, and so on. Each write lasts three intervals, so the card empties about 45 minutes after the automation stops. A route with `pull_requests` instead of `static` scores real pull requests once the instance has a `GITHUB_TOKEN` secret. |
+| oncall | Nothing to do: it writes a fixed list every two minutes. Check with `mass alpha stash get visits-dev.md/v1/oncall`. | The on-call card on every environment: a rotation per team and stage, such as "Visits on call" with Dana Smith (primary) on visits-dev and Ines Moreau (primary) on visits-prod. Prod rotations escalate to Platform Engineering. Each write lasts three intervals, so the card empties about six minutes after the automation stops. A `pagerduty` or `incident_io` route reads a real schedule once the instance has `PAGERDUTY_TOKEN` or `INCIDENT_IO_API_KEY`. |
 | scorecards | Nothing to do: it scores on every deploy, alarm and checked stash change, and every 30 minutes. Check with `mass alpha stash get visits-dev-api.md/v1/scorecard/production-readiness`. To move a score, deploy visits-dev-api with `--patch` and watch `nothing-pending` and `recently-deployed`, or set `md/v1/drift` to `{"status":"detected"}` on it. | `md/v1/scorecard/production-readiness` on every deployed visits, care and billing instance (no drift, alarms set and quiet, from git, Checkov clean, tests passed, no critical vulnerabilities, recently deployed, few failed deploys, on call set, owned) and `md/v1/scorecard/dev-hygiene` on every deployed dev instance, with roll-ups on their environments and projects. `from-git`, `tests-passed` and `no-critical-vulns` are unknown everywhere until github-deployments, a test step and bundle-scanner write `md/v1/source`, `md/v1/tests` and `md/v1/vulnerabilities`; unknown checks don't count in the score. Facts on each instance: `md/v1/delivery`, `md/v1/reliability`, `md/v1/currency`, `md/v1/pending`. `md/v1/ownership` on environments and projects, and `md/v1/parity` on each prod environment against its dev. Prod instances aren't scored while they aren't deployed. |
 | router | Deploy anything. | `✓ visits-dev-app provisioned by ...` or `✗ ... failed` lines in its log. |
 | stale-proposals | Propose a deploy and leave it. | The digest in its logs on the next weekday run, 8:37 Pacific. |
 | cost-explorer | Open `https://cost-explorer.dev.$DOMAIN/`. | Costs grouped by any attribute. |
+
+### Who writes the stash
+
+| Key | Written by |
+|---|---|
+| `md/v1/health`, `md/v1/usage`, `md/v1/traffic` on the dev instances, and `md/v1/links` on visits-dev, care-dev and billing-dev | stash-sync |
+| Deployment results: `md/v1/step/src`, `md/v1/changes/src`, `md/v1/compliance/src` | log-results |
+| `md/v1/drift` on instances, and `md/v1/changes/drift` on its plans | drift |
+| `md/v1/release` | upgrade-train |
+| `md/v1/step/<automation>` on the deployments they start | rollback-on-failure, autodeploy-downstream, chaos-monkey |
+| Scorecards and their facts: `md/v1/scorecard/*`, `md/v1/delivery`, `md/v1/reliability`, `md/v1/currency`, `md/v1/pending`, `md/v1/parity`, `md/v1/ownership` | scorecards |
+| `md/v1/leaderboard`, `md/v1/oncall` | leaderboard and oncall, on every environment in automations.yaml: one board and one rotation per team, with each prod rotation escalating to Platform Engineering |
+
+`md/v1/source` comes from github-deployments, which Tendwell doesn't run yet, so scorecards' `from-git` check stays unknown.
 
 ## Simulate for a demo
 
