@@ -641,7 +641,10 @@ scorecards:
   config: |
     # Production readiness for the three apps, and hygiene for every dev environment.
     # Checks read what drift, log-results and oncall write, and the facts scorecards
-    # writes itself. A check with no data is unknown, not failed.
+    # writes itself. A check with no data is unknown, not failed: from-git,
+    # tests-passed and no-critical-vulns stay unknown until github-deployments, a
+    # test step and bundle-scanner write md/v1/source, md/v1/tests and
+    # md/v1/vulnerabilities.
     interval: 30m
     delivery:
       window: 30d
@@ -668,10 +671,16 @@ scorecards:
             pass: .firing == 0
           - id: from-git
             stash: {key: md/v1/source, scope: deployment}
-            pass: .repo != null
+            pass: .commit != null
           - id: checkov-clean
             stash: {key: md/v1/compliance/src, scope: deployment}
             pass: .failed == 0
+          - id: tests-passed
+            stash: {key: md/v1/tests, scope: deployment}
+            pass: .failed == 0 and .passed > 0
+          - id: no-critical-vulns
+            stash: {key: md/v1/vulnerabilities, scope: deployment}
+            pass: .severity.critical == 0
           - id: recently-deployed
             stash: md/v1/delivery
             pass: .deployments > 0
