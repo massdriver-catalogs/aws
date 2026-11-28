@@ -600,7 +600,7 @@ leaderboard:
     # environments, previews and sandboxes included.
     interval: 15m
     routes:
-      - environments: [visits-dev, visits-prod, visits-pr69, visits-pullrequest70]
+      - environments: [visits-dev, visits-prod]
         title: "\u26A1 MAX LOC \u26A1"
         static:
         - name: Dana Smith (+18.2k LOC)
@@ -727,7 +727,7 @@ leaderboard:
           image_url: https://api.dicebear.com/9.x/personas/png?seed=Caleb&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
           email: caleb@tendwell.example
           handles: [github:cgrant]
-      - environments: [sandboxes-template, sandboxes-demo]
+      - environments: [sandboxes-template]
         title: "\U0001F3D7 Sandboxes spun up"
         static:
         - name: Tomas Novak (27 sandboxes)
@@ -750,26 +750,6 @@ leaderboard:
           image_url: https://api.dicebear.com/9.x/personas/png?seed=Grace&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
           email: grace@tendwell.example
           handles: [github:gmwangi]
-      - environments: [phpfleet-dev]
-        title: "\U0001F418 PHP 8 upgrades"
-        static:
-        - name: Mateo Rossi (9 services)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Mateo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: mateo@tendwell.example
-          handles: [github:mrossi]
-        - name: Pablo Ortega (6 services)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Pablo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: pablo@tendwell.example
-          handles: [github:portega]
-        - name: Felix Hoffmann (4 services)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Felix&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: felix@tendwell.example
-          handles: [github:fhoffmann]
-        - name: Amara Obi (2 services)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Amara&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: amara@tendwell.example
-          handles: [github:aobi]
-
 oncall:
   config: |
     # Fixed rotations, one per team and stage, until Tendwell has a PagerDuty or
@@ -777,7 +757,7 @@ oncall:
     # is listed, so scorecards' on-call-set check passes from the first run.
     interval: 2m
     routes:
-      - environments: [visits-dev, visits-pr69, visits-pullrequest70]
+      - environments: [visits-dev]
         title: Visits on call
         static:
         - name: Dana Smith (primary)
@@ -924,7 +904,7 @@ oncall:
           image_url: https://api.dicebear.com/9.x/personas/png?seed=Caleb&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
           email: caleb@tendwell.example
           handles: [slack:@caleb, pagerduty:caleb]
-      - environments: [sandboxes-template, sandboxes-demo]
+      - environments: [sandboxes-template]
         title: Sandboxes on call
         static:
         - name: Tomas Novak (primary)
@@ -935,22 +915,6 @@ oncall:
           image_url: https://api.dicebear.com/9.x/personas/png?seed=Wren&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
           email: wren@tendwell.example
           handles: [slack:@wren, pagerduty:wren]
-      - environments: [phpfleet-dev]
-        title: Storefront on call
-        static:
-        - name: Mateo Rossi (primary)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Mateo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: mateo@tendwell.example
-          handles: [slack:@mateo, pagerduty:mateo]
-        - name: Pablo Ortega (secondary)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Pablo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: pablo@tendwell.example
-          handles: [slack:@pablo, pagerduty:pablo]
-        - name: Felix Hoffmann (escalation)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Felix&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: felix@tendwell.example
-          handles: [slack:@felix, pagerduty:felix]
-
 scorecards:
   config: |
     # Production readiness for the three apps, and hygiene for every dev environment.
