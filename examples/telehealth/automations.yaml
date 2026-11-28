@@ -595,37 +595,189 @@ log-results:
 
 leaderboard:
   config: |
-    # A fixed list until Tendwell's pull requests score it.
+    # Fixed lists, one per team, until Tendwell's pull requests score them. An
+    # environment can be in one route only, so each team's board covers all of its
+    # environments, previews and sandboxes included.
     interval: 15m
     routes:
-      - environments: [visits-dev]
+      - environments: [visits-dev, visits-prod, visits-pr69, visits-pullrequest70]
         title: "\u26A1 MAX LOC \u26A1"
         static:
-        - name: Maria Chen (+18.2k LOC)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Maria&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: maria@tendwell.example
-          handles: [slack:@maria, github:mchen]
-        - name: James Okafor (+14.7k LOC)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=James&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: james@tendwell.example
-          handles: [slack:@james]
-        - name: Priya Shah (+9.3k LOC)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Priya&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: priya@tendwell.example
-          handles: [github:pshah]
-        - name: Daniel Kim (+6.1k LOC)
-          image_url: https://api.dicebear.com/9.x/personas/png?seed=Daniel&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
-          email: daniel@tendwell.example
-        - name: Sofia Alvarez (+2.8k LOC)
+        - name: Dana Smith (+18.2k LOC)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Dana&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: dana@tendwell.example
+          handles: [github:dsmith]
+        - name: Lina Haddad (+14.7k LOC)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Lina&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: lina@tendwell.example
+          handles: [github:lhaddad]
+        - name: Chloe Dubois (+9.3k LOC)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Chloe&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: chloe@tendwell.example
+          handles: [github:cdubois]
+        - name: Lee Park (+6.1k LOC)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Lee&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: lee@tendwell.example
+          handles: [github:lpark]
+        - name: Zara Ahmed (+2.8k LOC)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Zara&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: zara@tendwell.example
+          handles: [github:zahmed]
+        - name: Ines Moreau (+1.9k LOC)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Ines&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: ines@tendwell.example
+          handles: [github:imoreau]
+      - environments: [care-dev, care-prod]
+        title: "\U0001F9EA Most tests added"
+        static:
+        - name: Yuki Nakamura (212 tests)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Yuki&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: yuki@tendwell.example
+          handles: [github:ynakamura]
+        - name: Hugo Martin (168 tests)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Hugo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: hugo@tendwell.example
+          handles: [github:hmartin]
+        - name: Sofia Alvarez (121 tests)
           image_url: https://api.dicebear.com/9.x/personas/png?seed=Sofia&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
           email: sofia@tendwell.example
+          handles: [github:salvarez]
+        - name: Noah Bennett (87 tests)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Noah&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: noah@tendwell.example
+          handles: [github:nbennett]
+        - name: Isla Murphy (54 tests)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Isla&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: isla@tendwell.example
+          handles: [github:imurphy]
+        - name: Devon Brooks (31 tests)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Devon&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: devon@tendwell.example
+          handles: [github:dbrooks]
+      - environments: [billing-dev, billing-prod]
+        title: "\U0001F50D Most reviews"
+        static:
+        - name: Mei Lin (47 reviews)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Mei&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: mei@tendwell.example
+          handles: [github:mlin]
+        - name: Grace Mwangi (39 reviews)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Grace&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: grace@tendwell.example
+          handles: [github:gmwangi]
+        - name: James Okafor (33 reviews)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=James&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: james@tendwell.example
+          handles: [github:jokafor]
+        - name: Sana Iqbal (26 reviews)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Sana&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: sana@tendwell.example
+          handles: [github:siqbal]
+        - name: Hana Sato (18 reviews)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Hana&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: hana@tendwell.example
+          handles: [github:hsato]
+        - name: Ravi Menon (11 reviews)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Ravi&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: ravi@tendwell.example
+          handles: [github:rmenon]
+      - environments: [platform-dev, platform-prod, apps-visits, apps-care, apps-billing]
+        title: "\U0001F680 Most deploys"
+        static:
+        - name: Caleb Grant (142 deploys)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Caleb&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: caleb@tendwell.example
+          handles: [github:cgrant]
+        - name: Tomas Novak (118 deploys)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Tomas&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: tomas@tendwell.example
+          handles: [github:tnovak]
+        - name: Aiko Tanaka (97 deploys)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Aiko&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: aiko@tendwell.example
+          handles: [github:atanaka]
+        - name: Freya Lindqvist (76 deploys)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Freya&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: freya@tendwell.example
+          handles: [github:flindqvist]
+        - name: Marcus Reed (51 deploys)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Marcus&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: marcus@tendwell.example
+          handles: [github:mreed]
+        - name: Wren Kelly (38 deploys)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Wren&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: wren@tendwell.example
+          handles: [github:wkelly]
+      - environments: [automations-main, sreagent-jimmy]
+        title: "\U0001F916 Fixes proposed"
+        static:
+        - name: Jimmy (61 fixes)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Jimmy&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: jimmy@tendwell.example
+          handles: [github:tendwell-jimmy]
+        - name: Emeka Nwosu (34 fixes)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Emeka&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: emeka@tendwell.example
+          handles: [github:enwosu]
+        - name: Marcus Reed (22 fixes)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Marcus&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: marcus@tendwell.example
+          handles: [github:mreed]
+        - name: Caleb Grant (17 fixes)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Caleb&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: caleb@tendwell.example
+          handles: [github:cgrant]
+      - environments: [sandboxes-template, sandboxes-demo]
+        title: "\U0001F3D7 Sandboxes spun up"
+        static:
+        - name: Tomas Novak (27 sandboxes)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Tomas&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: tomas@tendwell.example
+          handles: [github:tnovak]
+        - name: Wren Kelly (19 sandboxes)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Wren&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: wren@tendwell.example
+          handles: [github:wkelly]
+        - name: Chloe Dubois (14 sandboxes)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Chloe&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: chloe@tendwell.example
+          handles: [github:cdubois]
+        - name: Hugo Martin (11 sandboxes)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Hugo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: hugo@tendwell.example
+          handles: [github:hmartin]
+        - name: Grace Mwangi (8 sandboxes)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Grace&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: grace@tendwell.example
+          handles: [github:gmwangi]
+      - environments: [phpfleet-dev]
+        title: "\U0001F418 PHP 8 upgrades"
+        static:
+        - name: Mateo Rossi (9 services)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Mateo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: mateo@tendwell.example
+          handles: [github:mrossi]
+        - name: Pablo Ortega (6 services)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Pablo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: pablo@tendwell.example
+          handles: [github:portega]
+        - name: Felix Hoffmann (4 services)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Felix&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: felix@tendwell.example
+          handles: [github:fhoffmann]
+        - name: Amara Obi (2 services)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Amara&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: amara@tendwell.example
+          handles: [github:aobi]
 
 oncall:
   config: |
-    # A fixed list until Tendwell has a PagerDuty or incident.io schedule.
+    # Fixed rotations, one per team and stage, until Tendwell has a PagerDuty or
+    # incident.io schedule. Prod escalates to Platform Engineering. Every environment
+    # is listed, so scorecards' on-call-set check passes from the first run.
     interval: 2m
     routes:
-      - environments: [visits-dev]
+      - environments: [visits-dev, visits-pr69, visits-pullrequest70]
         title: Visits on call
         static:
         - name: Dana Smith (primary)
@@ -635,7 +787,169 @@ oncall:
         - name: Lee Park (secondary)
           image_url: https://api.dicebear.com/9.x/personas/png?seed=Lee&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
           email: lee@tendwell.example
-          handles: [slack:@lee]
+          handles: [slack:@lee, pagerduty:lee]
+        - name: Chloe Dubois (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Chloe&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: chloe@tendwell.example
+          handles: [slack:@chloe, pagerduty:chloe]
+      - environments: [visits-prod]
+        title: Visits on call
+        static:
+        - name: Ines Moreau (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Ines&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: ines@tendwell.example
+          handles: [slack:@ines, pagerduty:ines]
+        - name: Lina Haddad (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Lina&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: lina@tendwell.example
+          handles: [slack:@lina, pagerduty:lina]
+        - name: Zara Ahmed (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Zara&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: zara@tendwell.example
+          handles: [slack:@zara, pagerduty:zara]
+        - name: Caleb Grant (platform)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Caleb&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: caleb@tendwell.example
+          handles: [slack:@caleb, pagerduty:caleb]
+      - environments: [care-dev]
+        title: Care on call
+        static:
+        - name: Hugo Martin (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Hugo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: hugo@tendwell.example
+          handles: [slack:@hugo, pagerduty:hugo]
+        - name: Sofia Alvarez (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Sofia&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: sofia@tendwell.example
+          handles: [slack:@sofia, pagerduty:sofia]
+        - name: Isla Murphy (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Isla&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: isla@tendwell.example
+          handles: [slack:@isla, pagerduty:isla]
+      - environments: [care-prod]
+        title: Care on call
+        static:
+        - name: Devon Brooks (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Devon&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: devon@tendwell.example
+          handles: [slack:@devon, pagerduty:devon]
+        - name: Yuki Nakamura (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Yuki&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: yuki@tendwell.example
+          handles: [slack:@yuki, pagerduty:yuki]
+        - name: Noah Bennett (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Noah&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: noah@tendwell.example
+          handles: [slack:@noah, pagerduty:noah]
+        - name: Aiko Tanaka (platform)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Aiko&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: aiko@tendwell.example
+          handles: [slack:@aiko, pagerduty:aiko]
+      - environments: [billing-dev]
+        title: Billing on call
+        static:
+        - name: Sana Iqbal (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Sana&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: sana@tendwell.example
+          handles: [slack:@sana, pagerduty:sana]
+        - name: Grace Mwangi (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Grace&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: grace@tendwell.example
+          handles: [slack:@grace, pagerduty:grace]
+        - name: Ravi Menon (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Ravi&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: ravi@tendwell.example
+          handles: [slack:@ravi, pagerduty:ravi]
+      - environments: [billing-prod]
+        title: Billing on call
+        static:
+        - name: Mei Lin (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Mei&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: mei@tendwell.example
+          handles: [slack:@mei, pagerduty:mei]
+        - name: James Okafor (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=James&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: james@tendwell.example
+          handles: [slack:@james, pagerduty:james]
+        - name: Hana Sato (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Hana&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: hana@tendwell.example
+          handles: [slack:@hana, pagerduty:hana]
+        - name: Freya Lindqvist (platform)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Freya&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: freya@tendwell.example
+          handles: [slack:@freya, pagerduty:freya]
+      - environments: [platform-dev, apps-visits, apps-care, apps-billing]
+        title: Platform on call
+        static:
+        - name: Caleb Grant (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Caleb&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: caleb@tendwell.example
+          handles: [slack:@caleb, pagerduty:caleb]
+        - name: Tomas Novak (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Tomas&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: tomas@tendwell.example
+          handles: [slack:@tomas, pagerduty:tomas]
+        - name: Marcus Reed (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Marcus&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: marcus@tendwell.example
+          handles: [slack:@marcus, pagerduty:marcus]
+      - environments: [platform-prod]
+        title: Platform on call
+        static:
+        - name: Aiko Tanaka (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Aiko&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: aiko@tendwell.example
+          handles: [slack:@aiko, pagerduty:aiko]
+        - name: Freya Lindqvist (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Freya&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: freya@tendwell.example
+          handles: [slack:@freya, pagerduty:freya]
+        - name: Wren Kelly (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Wren&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: wren@tendwell.example
+          handles: [slack:@wren, pagerduty:wren]
+      - environments: [automations-main, sreagent-jimmy]
+        title: Automations on call
+        static:
+        - name: Emeka Nwosu (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Emeka&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: emeka@tendwell.example
+          handles: [slack:@emeka, pagerduty:emeka]
+        - name: Marcus Reed (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Marcus&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: marcus@tendwell.example
+          handles: [slack:@marcus, pagerduty:marcus]
+        - name: Caleb Grant (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Caleb&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: caleb@tendwell.example
+          handles: [slack:@caleb, pagerduty:caleb]
+      - environments: [sandboxes-template, sandboxes-demo]
+        title: Sandboxes on call
+        static:
+        - name: Tomas Novak (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Tomas&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: tomas@tendwell.example
+          handles: [slack:@tomas, pagerduty:tomas]
+        - name: Wren Kelly (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Wren&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: wren@tendwell.example
+          handles: [slack:@wren, pagerduty:wren]
+      - environments: [phpfleet-dev]
+        title: Storefront on call
+        static:
+        - name: Mateo Rossi (primary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Mateo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: mateo@tendwell.example
+          handles: [slack:@mateo, pagerduty:mateo]
+        - name: Pablo Ortega (secondary)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Pablo&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: pablo@tendwell.example
+          handles: [slack:@pablo, pagerduty:pablo]
+        - name: Felix Hoffmann (escalation)
+          image_url: https://api.dicebear.com/9.x/personas/png?seed=Felix&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
+          email: felix@tendwell.example
+          handles: [slack:@felix, pagerduty:felix]
 
 scorecards:
   config: |
