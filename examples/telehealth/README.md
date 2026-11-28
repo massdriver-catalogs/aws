@@ -86,6 +86,7 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 | log-results | Reads each deployment's logs and shows the OpenTofu step, its changes and Checkov findings on the deployment. |
 | leaderboard | The "MAX LOC" leaderboard on visits-dev, from a fixed list until Tendwell's pull requests score it. |
 | oncall | The on-call card on visits-dev, from a fixed list until Tendwell has a PagerDuty or incident.io schedule. |
+| scorecards | Scores each deployed visits, care and billing instance for production readiness, and each dev instance for hygiene, from drift, Checkov, alarms, deploys, on-call and ownership. Rolls the scores up to environments and projects, and compares each prod environment with its dev. |
 
 ## Stand it up
 

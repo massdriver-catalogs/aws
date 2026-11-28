@@ -636,3 +636,70 @@ oncall:
           image_url: https://api.dicebear.com/9.x/personas/png?seed=Lee&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf
           email: lee@tendwell.example
           handles: [slack:@lee]
+
+scorecards:
+  config: |
+    # Production readiness for the three apps, and hygiene for every dev environment.
+    # Checks read what drift, log-results and oncall write, and the facts scorecards
+    # writes itself. A check with no data is unknown, not failed.
+    interval: 30m
+    delivery:
+      window: 30d
+    reliability:
+      window: 30d
+    parity:
+      - {environment: visits-prod, reference: visits-dev}
+      - {environment: care-prod, reference: care-dev}
+      - {environment: billing-prod, reference: billing-dev}
+    scorecards:
+      - name: production-readiness
+        match:
+          md-project: [visits, care, billing]
+        checks:
+          - id: no-drift
+            stash: md/v1/drift
+            pass: .status == "none"
+            max_age: 2d
+          - id: has-alarms
+            stash: md/v1/reliability
+            pass: .alarms > 0
+          - id: alarms-quiet
+            stash: md/v1/reliability
+            pass: .firing == 0
+          - id: from-git
+            stash: {key: md/v1/source, scope: deployment}
+            pass: .repo != null
+          - id: checkov-clean
+            stash: {key: md/v1/compliance/src, scope: deployment}
+            pass: .failed == 0
+          - id: recently-deployed
+            stash: md/v1/delivery
+            pass: .deployments > 0
+          - id: deploys-succeed
+            stash: md/v1/delivery
+            pass: (.failure_rate // 0) < 0.2
+          - id: on-call-set
+            stash: {key: md/v1/oncall, scope: environment}
+            pass: (.entries | length) > 0
+          - id: owned
+            stash: {key: md/v1/ownership, scope: environment}
+            pass: (.groups | length) > 0
+        levels: {gold: 100, silver: 80, bronze: 60}
+      - name: dev-hygiene
+        match:
+          md-environment: dev
+        checks:
+          - id: nothing-pending
+            stash: md/v1/pending
+            pass: .changed == false
+          - id: bundle-current
+            stash: md/v1/currency
+            pass: .days_behind <= 14
+          - id: last-deploy-ok
+            stash: md/v1/delivery
+            pass: (.last_status // "completed") == "completed"
+          - id: no-drift
+            stash: md/v1/drift
+            pass: .status == "none"
+            max_age: 2d
+        levels: {clean: 100, tidy: 75}
