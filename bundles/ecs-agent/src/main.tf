@@ -56,7 +56,7 @@ locals {
     AGENT_INTERVAL_SECONDS     = tostring(var.interval_minutes * 60)
     AGENT_BUDGET_USD           = tostring(var.budget_per_run_usd)
     AGENT_MCP_CONFIG           = local.mcp_config
-    AGENT_MISE_TOOLS           = join(" ", var.mise_tools)
+    SANDBOX_MISE_TOOLS         = join(" ", var.mise_tools)
     MASSDRIVER_URL             = var.massdriver.url
     MASSDRIVER_ORGANIZATION_ID = var.massdriver.organization_id
   }
@@ -154,6 +154,7 @@ resource "aws_ecs_task_definition" "main" {
   container_definitions = jsonencode([{
     name        = "agent"
     image       = var.image_uri
+    command     = ["agent"]
     essential   = true
     environment = [for k in sort(keys(local.environment)) : { name = k, value = local.environment[k] }]
     # The version id makes a new task definition when a secret changes, so
@@ -177,10 +178,6 @@ resource "aws_ecs_task_definition" "main" {
   }])
 
   lifecycle {
-    precondition {
-      condition     = var.image_uri != ""
-      error_message = "Set Agent image. Build it from this bundle's image/ directory and push it to a registry the cluster can pull from; see the README."
-    }
     precondition {
       condition     = lookup(local.app_secrets, "ANTHROPIC_API_KEY", "") != ""
       error_message = "Set the ANTHROPIC_API_KEY secret on this instance."

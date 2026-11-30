@@ -27,7 +27,7 @@
 #   COST_ALLOCATION_TAGS  md-instance, md-package or both, comma-separated: activate them as AWS
 #                     cost allocation tags so the report carries them      (costs; payer account only)
 #   ANTHROPIC_API_KEY the key Jimmy, the SRE agent, calls Claude with   (provision dev)
-#   AGENT_IMAGE       Jimmy's image; default: built and pushed to his registry (provision dev)
+#   AGENT_IMAGE       Jimmy's image; default: the ecs-agent bundle's      (provision dev)
 #   ANTHROPIC_API_KEY, GH_TOKEN  optional secrets for a sandbox's workspace     (sandbox)
 
 set -euo pipefail
@@ -118,7 +118,6 @@ Deploys the $stage stage into $(aws_target), region us-east-1:
     and two S3 buckets.
   - An ECR repository per app in the apps project, the first time any stage deploys.
   - Two Lambda functions behind API Gateway, and two Fargate services.
-  - In dev, an ECR repository for the developer sandboxes' workspace image, and the image.
   - In dev, one Fargate service per automation in automations.yaml, on the dev cluster, and
     Jimmy, the SRE agent, when ANTHROPIC_API_KEY is set.
   - IAM roles and security groups for all of it.
@@ -478,37 +477,13 @@ automations() {
   python3 -c 'import sys, yaml; print("\n".join(yaml.safe_load(open(sys.argv[1]))))' "$HERE/automations.yaml"
 }
 
-# build_image <registry instance> <bundle>: builds bundles/<bundle>/image into
-# that registry and prints the image. Tags are immutable, so an image already
-# built from this commit is reused.
-build_image() {
-  local registry url region tag image
-  registry=$(mass resource get "$1.repository" -o json)
-  url=$(jq -r '.payload.url' <<<"$registry")
-  region=$(jq -r '.payload.region' <<<"$registry")
-  tag=$(git -C "$CATALOG" rev-parse --short HEAD)
-  image="$url:$tag"
-  if aws ecr describe-images --region "$region" --repository-name "${url#*/}" --image-ids "imageTag=$tag" >/dev/null 2>&1; then
-    log "reuse $image"
-    echo "$image"
-    return
-  fi
-  log "build and push $image"
-  aws ecr get-login-password --region "$region" | docker login --username AWS --password-stdin "${url%%/*}" >&2
-  docker logout public.ecr.aws >/dev/null 2>&1 || true
-  docker build --platform linux/arm64 --provenance=false -t "$image" "$CATALOG/bundles/$2/image" >&2
-  docker push "$image" >&2
-  echo "$image"
-}
-
 # jimmy_params: Jimmy's name, group, goal and image, over the preset.
 jimmy_params() {
-  echo ". + $(jq -n -c --argjson ids "$(cd "$HERE" && tofu output -json group_ids)" --arg image "$AGENT_IMAGE" '{
+  echo ". + $(jq -n -c --argjson ids "$(cd "$HERE" && tofu output -json group_ids)" --arg image "${AGENT_IMAGE:-}" '{
     service_account_name: "Jimmy",
     groups: [$ids["SRE Agents"]],
-    image_uri: $image,
     goal: "Keep Tendwell healthy. In dev, look for failed deployments, firing alarms and instances that drifted from their last deploy; find the cause from the deployment logs, the instance params and what it connects to, and fix it by changing params and deploying. In prod, never deploy: when you find the same kind of problem, propose the fix for a person to approve. Write down what you found, even when nothing is wrong."
-  }')"
+  } + (if $image == "" then {} else {image_uri: $image} end)')"
 }
 
 cmd_provision() {
@@ -597,9 +572,6 @@ cmd_provision() {
     if [ -z "${ANTHROPIC_API_KEY:-}" ]; then
       log "skip sreagent-jimmy-agent: set ANTHROPIC_API_KEY to deploy Jimmy"
     else
-      deploy sreagent-jimmy-registry ecr-repository dev
-      deploy sreagent-jimmy-codebase codebase dev '.share_with_project = false'
-      [ -n "${AGENT_IMAGE:-}" ] || AGENT_IMAGE=$(build_image sreagent-jimmy-registry ecs-agent)
       connect sreagent-jimmy-agent massdriver "$(cd "$HERE" && tofu output -raw sre_agent_credential)"
       set_secret sreagent-jimmy-agent ANTHROPIC_API_KEY "$ANTHROPIC_API_KEY"
       deploy sreagent-jimmy-agent ecs-agent "$stage" "$(jimmy_params)"
@@ -607,18 +579,13 @@ cmd_provision() {
 
     # Sandboxes are forked from the template with its defaults, so each
     # developer's environment lands in the dev VPC and cluster, with the
-    # workspace image and the provisioner, without connecting anything.
+    # provisioner, without connecting anything.
     log "sandboxes-template"
     for field in network.network cluster.cluster; do
       share "platform-$stage-$field" --condition "md-project=sandboxes"
       mass environment default sandboxes-template "platform-$stage-$field" >/dev/null
     done
     mass environment default sandboxes-template "$(cd "$HERE" && tofu output -raw sandbox_provisioner_credential)" >/dev/null
-    deploy sandboxes-template-registry ecr-repository dev
-    deploy sandboxes-template-codebase codebase dev '.share_with_project = false'
-    share sandboxes-template-codebase.codebase --condition md-project=sandboxes
-    mass environment default sandboxes-template sandboxes-template-codebase.codebase >/dev/null
-    build_image sandboxes-template-registry dev-workspace >/dev/null
   fi
 
   log "done. Ship real images with: ./bootstrap.sh ship <app> $stage"
@@ -674,7 +641,7 @@ cmd_sandbox() {
   service="$(org_id)-$env-workspace"
   log "open a shell in $env with:
   TASK=\$(aws ecs list-tasks --region $region --cluster $(jq -r .payload.name <<<"$cluster") --service-name $service --query 'taskArns[0]' --output text)
-  aws ecs execute-command --region $region --cluster $(jq -r .payload.name <<<"$cluster") --task \$TASK --container workspace --interactive --command 'workspace shell'"
+  aws ecs execute-command --region $region --cluster $(jq -r .payload.name <<<"$cluster") --task \$TASK --container workspace --interactive --command sandbox-shell"
 }
 
 sandbox_plan() {

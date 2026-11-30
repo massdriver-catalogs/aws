@@ -23,10 +23,10 @@ Deploy these once per environment (`dev`, `prod`) and set each as an environment
 | `http-api` | An API Gateway HTTP API, optionally at `<subdomain>.<zone>` | `aws-http-api` |
 | `lambda-function` | A function that answers routes on an HTTP API, or reads a queue. Apps run on it | — |
 | `ecs-service` | A container service on Fargate, at `<subdomain>.<zone>` or as a worker with no address. Apps run on it | — |
-| `ecs-agent` | A Claude agent on Fargate with its own Massdriver service account, working on one goal around the clock | — |
+| `ecs-agent` | A Claude agent on Fargate with its own Massdriver service account, working on one goal around the clock, on [Jimmy](https://github.com/massdriver-cloud/jimmy/) | — |
 | `lab-box` | A private box where a coding agent (OpenCode) builds browser games with a kid, with rules set by the player's age. Reachable only inside the VPC | `lab-endpoint` |
 | `ecs-scaling-policy` | An IAM policy that lets an app on `ecs-service` set the task count of other ECS services whose names start with a prefix | `aws-iam-policy` |
-| `dev-workspace` | A developer's workspace on Fargate with Claude Code, OpenCode, `mass`, the Massdriver MCP server and git, a persistent home directory, and a shell through ECS Exec | — |
+| `dev-workspace` | A developer's workspace on Fargate with Claude Code, OpenCode, `mass`, the Massdriver MCP server and git, a persistent home directory, and a shell through ECS Exec, on [Jimmy](https://github.com/massdriver-cloud/jimmy/) | — |
 
 ### Data stores
 

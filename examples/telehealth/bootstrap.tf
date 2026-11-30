@@ -106,19 +106,10 @@ locals {
       team        = "platform"
       stages      = ["jimmy"]
       components = {
-        registry = { bundle = "ecr-repository", name = "Image Repository" }
-        repo     = { bundle = "github-repo", name = "Source Repository" }
-        codebase = { bundle = "codebase", name = "Codebase" }
-        cluster  = { bundle = "ecs-cluster", name = "ECS Cluster" }
-        agent    = { bundle = "ecs-agent", name = "Agent" }
+        cluster = { bundle = "ecs-cluster", name = "ECS Cluster" }
+        agent   = { bundle = "ecs-agent", name = "Agent" }
       }
-      # repo stays undeployed until the agent's image moves to its own
-      # repository; until then bootstrap.sh pushes it straight to the registry.
       links = [
-        "registry.repository -> repo.registry",
-        "repo.repository -> codebase.repository",
-        "registry.repository -> codebase.registry",
-        "codebase.codebase -> agent.codebase",
         "cluster.cluster -> agent.cluster",
       ]
     }
@@ -197,28 +188,19 @@ locals {
       ]
     }
 
-    # The template builds the workspace image once: its registry and codebase
-    # are deployed there and become every sandbox's default codebase. Forks
-    # leave theirs undeployed, like the cluster, which comes from the
-    # platform's dev environment.
+    # The cluster stays undeployed in the template and its forks; it comes
+    # from the platform's dev environment.
     sandboxes = {
       name        = "Developer Sandboxes"
       description = "An environment for each developer, forked from the template when they join a team: a workspace with Claude Code, OpenCode and mass, and a VPN into the dev VPC."
       team        = "platform"
       stages      = ["template"]
       components = {
-        registry  = { bundle = "ecr-repository", name = "Workspace Image Repository" }
-        repo      = { bundle = "github-repo", name = "Source Repository" }
-        codebase  = { bundle = "codebase", name = "Workspace Codebase" }
         cluster   = { bundle = "ecs-cluster", name = "ECS Cluster" }
         workspace = { bundle = "dev-workspace", name = "Workspace" }
         vpn       = { bundle = "developer-vpn", name = "Developer VPN" }
       }
       links = [
-        "registry.repository -> codebase.registry",
-        "registry.repository -> repo.registry",
-        "repo.repository -> codebase.repository",
-        "codebase.codebase -> workspace.codebase",
         "cluster.cluster -> workspace.cluster",
       ]
     }

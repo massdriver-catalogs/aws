@@ -9,7 +9,7 @@ The task runs [Claude Code](https://code.claude.com) in headless mode in a loop.
 The agent's tools:
 
 - The [Massdriver MCP server](https://github.com/massdriver-cloud/mcp-server) and the [`mass` CLI](https://github.com/massdriver-cloud/mass), both signed in as the agent's service account.
-- curl, jq, dig, nc, ping, traceroute, ss, ip, tcpdump, openssl and git.
+- curl, jq, dig, nc, ping, traceroute, ss, ip, tcpdump, openssl, git, gh, Node, Python 3, uv and OpenTofu.
 - [mise](https://mise.jdx.dev), for anything else. **Extra tools** are installed each time the task starts, and the agent can install more itself.
 - **More MCP servers**: other tools, local or remote.
 
@@ -20,17 +20,11 @@ The agent has no AWS access. It works through Massdriver.
 - **An ECS cluster** with internet egress, to reach Claude and Massdriver.
 - **A Massdriver service account** that can create service accounts, add them to groups and create event destinations, such as one in Organization Admin. The bundle uses it to make the agent's own service account; the agent never sees it.
 - **The `ANTHROPIC_API_KEY` secret**, set on the instance.
-- **The agent image**, built from `image/` and pushed somewhere the cluster can pull from.
-- **A codebase** (optional) lets the task pull the image from its ECR repository.
+- Optionally, **a codebase**, when **Agent image** is in its ECR repository.
 
-## Build the image
+## The image
 
-```bash
-docker buildx build --platform linux/arm64 \
-  -t <registry>/ecs-agent:0.1.0 --push bundles/ecs-agent/image
-```
-
-Use `linux/amd64` when **Architecture** is x86_64. The Dockerfile pins the versions of Claude Code, `mass`, the MCP server and mise in its `ARG`s; change them there and push a new tag.
+The agent runs [Jimmy](https://github.com/massdriver-cloud/jimmy)'s `agent` command, for amd64 and arm64. The developer workspace runs the same image, so a goal can be tried by hand in a sandbox first. For more tools on every start, build an image `FROM` Jimmy and set **Agent image**.
 
 ## Permissions
 

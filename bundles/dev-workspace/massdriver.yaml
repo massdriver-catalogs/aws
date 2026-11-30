@@ -9,7 +9,7 @@ version: 0.0.0
 params:
   examples:
     - __name: Development
-      image_tag: ""
+      image_uri: ghcr.io/massdriver-cloud/jimmy:0.1.0
       architecture: arm64
       groups: []
       git_name: ""
@@ -21,7 +21,7 @@ params:
       spot: true
       log_retention_days: 7
   required:
-    - image_tag
+    - image_uri
     - architecture
     - groups
     - git_name
@@ -33,16 +33,16 @@ params:
     - spot
     - log_retention_days
   properties:
-    image_tag:
-      title: Image tag
+    image_uri:
+      title: Workspace image
       description: >-
-        A tag in the codebase's image repository. Leave it empty to run the newest image pushed there; each
-        deploy picks up the newest one again.
+        [Jimmy](https://github.com/massdriver-cloud/jimmy), or an image built on it, by tag or digest. For an
+        image in ECR, connect the codebase that owns the repository.
       type: string
-      default: ""
-      pattern: ^(|[A-Za-z0-9_][A-Za-z0-9._-]{0,127})$
+      default: ghcr.io/massdriver-cloud/jimmy:0.1.0
+      pattern: ^[a-z0-9][a-z0-9.-]*(:[0-9]+)?(/[a-z0-9][a-z0-9._-]*)*(:[A-Za-z0-9_][A-Za-z0-9._-]{0,127}|@sha256:[a-f0-9]{64})$
       message:
-        pattern: "An image tag like 3f2a9c1, or empty for the newest image."
+        pattern: "An image with a tag or digest, like ghcr.io/massdriver-cloud/jimmy:0.1.0."
     architecture:
       title: Architecture
       description: The CPU type the image is built for. A mismatch fails with `exec format error`. ***arm64 is ~20% cheaper.***
@@ -151,7 +151,7 @@ dependencies:
     required: true
   codebase:
     resource_type: aws-codebase@0.0.0
-    required: true
+    required: false
   massdriver:
     resource_type: massdriver-service-account@~0.1
     required: true
@@ -191,7 +191,7 @@ ui:
     - home_backups
     - size
     - spot
-    - image_tag
+    - image_uri
     - architecture
     - log_retention_days
     - "*"

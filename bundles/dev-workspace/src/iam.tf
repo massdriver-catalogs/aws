@@ -44,7 +44,7 @@ resource "aws_iam_role_policy" "execution" {
 }
 
 resource "aws_iam_role_policy_attachment" "pull" {
-  for_each   = { for p in var.codebase.registry.policies : p.name => p.arn if p.name == "pull" }
+  for_each   = var.codebase == null ? {} : { for p in var.codebase.registry.policies : p.name => p.arn if p.name == "pull" }
   role       = aws_iam_role.execution.name
   policy_arn = each.value
 }

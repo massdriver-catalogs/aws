@@ -6,24 +6,19 @@ A developer's own Linux machine in the cloud: one Fargate task on a shared ECS c
 
 - [Claude Code](https://code.claude.com) and [OpenCode](https://opencode.ai), both with the [Massdriver MCP server](https://github.com/massdriver-cloud/mcp-server) set up.
 - The [`mass` CLI](https://github.com/massdriver-cloud/mass), signed in as the workspace's own Massdriver service account.
-- git, git-lfs, ssh, tmux, vim, nano, ripgrep, fd, jq, curl, make, a C toolchain, Python 3 and network tools.
+- git, git-lfs, gh, ssh, tmux, vim, nano, ripgrep, fd, jq, curl, make, a C toolchain, Node, Python 3, uv, the AWS CLI, OpenTofu and network tools.
 - [mise](https://mise.jdx.dev) for languages and anything else. **Extra tools** are installed on the first start and kept in the home directory.
 
 ## What it needs
 
 - **An ECS cluster** with internet egress. In a sandbox it's the environment default.
-- **A codebase** whose image repository holds the image built from `image/`. The workspace runs the newest image there, or the one tagged **Image tag**.
+- Optionally, **a codebase**, when **Workspace image** is in its ECR repository.
 - **A Massdriver service account** that can create service accounts and add them to groups, such as one in Organization Admin. The bundle uses it to make the workspace's own service account, named after the instance; the developer never sees it.
 - Optionally, the `ANTHROPIC_API_KEY` and `GH_TOKEN` secrets. Without them, the developer signs in to Claude and GitHub from the workspace, and the sign-ins are kept in the home directory.
 
-## Build the image
+## The image
 
-```bash
-docker buildx build --platform linux/arm64 --provenance=false \
-  -t <registry url>:<tag> --push bundles/dev-workspace/image
-```
-
-Use `linux/amd64` when **Architecture** is x86_64. The Dockerfile pins Claude Code, OpenCode, `mass`, the MCP server and mise in its `ARG`s, and checks each download's checksum. Deploy again to pick up a new image.
+The workspace runs [Jimmy](https://github.com/massdriver-cloud/jimmy), the image Massdriver's agents run too, for amd64 and arm64. To add tools for every developer, build an image `FROM` it, push it to a codebase's repository, and set **Workspace image**.
 
 ## Getting in
 

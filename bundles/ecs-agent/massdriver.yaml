@@ -9,7 +9,7 @@ version: 0.0.0
 params:
   examples:
     - __name: Development
-      image_uri: ""
+      image_uri: ghcr.io/massdriver-cloud/jimmy:0.1.0
       architecture: arm64
       groups: []
       model: claude-sonnet-5-5
@@ -25,7 +25,7 @@ params:
       spot: true
       log_retention_days: 7
     - __name: Production
-      image_uri: ""
+      image_uri: ghcr.io/massdriver-cloud/jimmy:0.1.0
       architecture: arm64
       groups: []
       model: claude-opus-5-5
@@ -60,13 +60,13 @@ params:
     image_uri:
       title: Agent image
       description: >-
-        The agent image from this bundle's `image/` directory, by tag or digest, built for the **Architecture**
-        below. The README shows how to build and push it.
+        [Jimmy](https://github.com/massdriver-cloud/jimmy), or an image built on it, by tag or digest. The task
+        runs its `agent` command. For an image in ECR, connect the codebase that owns the repository.
       type: string
-      default: ""
-      pattern: ^(|[a-z0-9][a-z0-9.-]*(:[0-9]+)?(/[a-z0-9][a-z0-9._-]*)*(:[A-Za-z0-9_][A-Za-z0-9._-]{0,127}|@sha256:[a-f0-9]{64}))$
+      default: ghcr.io/massdriver-cloud/jimmy:0.1.0
+      pattern: ^[a-z0-9][a-z0-9.-]*(:[0-9]+)?(/[a-z0-9][a-z0-9._-]*)*(:[A-Za-z0-9_][A-Za-z0-9._-]{0,127}|@sha256:[a-f0-9]{64})$
       message:
-        pattern: "An image with a tag or digest, like 123456789012.dkr.ecr.us-east-1.amazonaws.com/ecs-agent:0.1.0."
+        pattern: "An image with a tag or digest, like ghcr.io/massdriver-cloud/jimmy:0.1.0."
     architecture:
       title: Architecture
       description: The CPU type the image is built for. A mismatch fails with `exec format error`. ***arm64 is ~20% cheaper.***

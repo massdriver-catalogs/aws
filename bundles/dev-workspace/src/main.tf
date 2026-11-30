@@ -15,27 +15,9 @@ locals {
   environment = {
     MASSDRIVER_URL             = var.massdriver.url
     MASSDRIVER_ORGANIZATION_ID = var.massdriver.organization_id
-    WORKSPACE_GIT_NAME         = var.git_name
-    WORKSPACE_GIT_EMAIL        = var.git_email
-    WORKSPACE_MISE_TOOLS       = join(" ", var.mise_tools)
-  }
-
-  # A digest rather than a tag, so a restarted task runs the image that was
-  # deployed, not whatever was pushed since.
-  image = "${var.codebase.registry.url}@${data.aws_ecr_image.workspace.image_digest}"
-}
-
-data "aws_ecr_image" "workspace" {
-  registry_id     = var.codebase.registry.registry_id
-  repository_name = var.codebase.registry.name
-  image_tag       = var.image_tag == "" ? null : var.image_tag
-  most_recent     = var.image_tag == "" ? true : null
-
-  lifecycle {
-    precondition {
-      condition     = var.codebase.registry.region == var.cluster.region
-      error_message = "The codebase's image repository is in ${var.codebase.registry.region} and the cluster in ${var.cluster.region}. Use a codebase in the cluster's region."
-    }
+    SANDBOX_GIT_NAME           = var.git_name
+    SANDBOX_GIT_EMAIL          = var.git_email
+    SANDBOX_MISE_TOOLS         = join(" ", var.mise_tools)
   }
 }
 
@@ -154,7 +136,7 @@ resource "aws_ecs_task_definition" "main" {
 
   container_definitions = jsonencode([{
     name        = "workspace"
-    image       = local.image
+    image       = var.image_uri
     essential   = true
     environment = [for k in sort(keys(local.environment)) : { name = k, value = local.environment[k] }]
     # The version id makes a new task definition when a secret changes, so
@@ -165,7 +147,7 @@ resource "aws_ecs_task_definition" "main" {
         valueFrom = "${aws_secretsmanager_secret.main.arn}:${k}::${aws_secretsmanager_secret_version.main.version_id}"
       }
     ]
-    mountPoints = [{ sourceVolume = "home", containerPath = "/home/dev", readOnly = false }]
+    mountPoints = [{ sourceVolume = "home", containerPath = "/home/agent", readOnly = false }]
     # Reaps the processes developers leave behind in ECS Exec sessions.
     linuxParameters = { initProcessEnabled = true }
     logConfiguration = {

@@ -20,9 +20,9 @@ The `apps` canvas also has `github-repo` and `massdriver-project`, which `bootst
 
 Each team's group can change only its own project and read the rest. Platform Engineering can change everything, and Security & Compliance can read everything and change nothing.
 
-`sreagent` has one environment per agent. Jimmy, in `jimmy`, runs on the platform's dev cluster as his own service account in SRE Agents, which can read everything and propose deploys in dev that a person approves. `bootstrap.sh provision dev` deploys him when `ANTHROPIC_API_KEY` and `AGENT_IMAGE` are set; [`bundles/ecs-agent`](../../bundles/ecs-agent) shows how to build the image.
+`sreagent` has one environment per agent. Jimmy, in `jimmy`, runs on the platform's dev cluster as his own service account in SRE Agents, which can read everything and propose deploys in dev that a person approves. He runs [Jimmy](https://github.com/massdriver-cloud/jimmy), the image the sandboxes run too. `bootstrap.sh provision dev` deploys him when `ANTHROPIC_API_KEY` is set.
 
-`sandboxes` has a `template`, and sandbox-on-join forks it for each person who joins a team. The template deploys the workspace image's registry and codebase once; `bootstrap.sh provision dev` builds [`bundles/dev-workspace/image`](../../bundles/dev-workspace) into it and sets the codebase, the dev cluster and VPC, and a Sandbox Provisioner credential as the template's defaults, which every fork copies. In a fork, the developer deploys **Workspace** for a shell with Claude Code, OpenCode, `mass` and git, and **Developer VPN** to reach the dev VPC from their laptop. `./bootstrap.sh sandbox <name>` does the same by hand and prints the command to get in.
+`sandboxes` has a `template`, and sandbox-on-join forks it for each person who joins a team. `bootstrap.sh provision dev` sets the dev cluster and VPC and a Sandbox Provisioner credential as the template's defaults, which every fork copies. In a fork, the developer deploys **Workspace** for a shell with Claude Code, OpenCode, `mass` and git, and **Developer VPN** to reach the dev VPC from their laptop. `./bootstrap.sh sandbox <name>` does the same by hand and prints the command to get in.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/projects.dark.svg">

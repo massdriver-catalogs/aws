@@ -9,7 +9,7 @@ templating: mustache
 TASK=$(aws ecs list-tasks --region {{dependencies.cluster.region}} --cluster {{dependencies.cluster.name}} \
   --service-name {{params.md_metadata.name_prefix}} --query 'taskArns[0]' --output text)
 aws ecs execute-command --region {{dependencies.cluster.region}} --cluster {{dependencies.cluster.name}} \
-  --task $TASK --container workspace --interactive --command "workspace shell"
+  --task $TASK --container workspace --interactive --command sandbox-shell
 ```
 
 - **Size:** {{params.size}} ({{params.architecture}}){{#params.spot}}, Spot{{/params.spot}}
@@ -24,7 +24,7 @@ aws ecs execute-command --region {{dependencies.cluster.region}} --cluster {{dep
 
 You need AWS credentials for this account and the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html). Then run the **Get in** command.
 
-You land in `/home/dev` as `dev`. `claude`, `opencode`, `mass`, `git` and `mise` are on the PATH. `mass` and the Massdriver MCP server are signed in as the service account `{{params.md_metadata.name_prefix}}`.
+You land in `/home/agent` as `agent`. `claude`, `opencode`, `mass`, `git` and `mise` are on the PATH. `mass` and the Massdriver MCP server are signed in as the service account `{{params.md_metadata.name_prefix}}`.
 
 Start `tmux` first. If the session drops, run the command again and `tmux attach`.
 
@@ -54,7 +54,7 @@ aws ecs describe-services --region {{dependencies.cluster.region}} --cluster {{d
 aws logs tail /ecs/{{params.md_metadata.name_prefix}} --region {{dependencies.cluster.region}} --since 1h
 ```
 
-- **`CannotPullContainerError`**: the image is gone from the codebase's repository, usually removed by its lifecycle rule. Push a new image and deploy.
+- **`CannotPullContainerError`**: the cluster can't pull **Workspace image** (`{{params.image_uri}}`). Check the tag exists. For ECR, connect the codebase that owns the repository.
 - **`exec format error`**: the image is built for the wrong CPU. Rebuild for **{{params.architecture}}**.
 - **`ResourceInitializationError: failed to invoke EFS utils`** or **`mount.nfs4: Connection timed out`**: the task can't reach the home directory. Deploy again; it rewrites the mount targets and security groups.
 - **Exit code 137** or `OutOfMemoryError`: raise **Workspace size**.
