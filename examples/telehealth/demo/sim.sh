@@ -7,7 +7,7 @@
 #   ./sim.sh traffic [minutes]          steady requests to visits, care and billing
 #   ./sim.sh banners [minutes]          a calm banner every few minutes on the visits canvas
 #   ./sim.sh flap [minutes]             a banner that changes level every 30 seconds
-#   ./sim.sh links                      header links on the visits canvas (stash-sync replaces them on dev)
+#   ./sim.sh links                      header links on the visits canvas (stash-sync replaces them)
 #   ./sim.sh prs [minutes]              a merge queue of pull requests on the visits project
 #   ./sim.sh alarms [minutes]           fire and clear random alarms outside visits
 #   ./sim.sh metadata                   labeled metadata on the visits instances

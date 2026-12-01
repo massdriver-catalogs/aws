@@ -458,22 +458,11 @@ print(json.dumps(params))' "$HERE/automations.yaml" "$1" "$swaps")
     | if (.config | type) == \"object\" and .config.exempt_groups then .config.exempt_groups |= map(\$ids[.] // .) end"
 }
 
-# stash-sync's config names Tendwell's own load balancer, API, account and
-# organization. stash_sync_swaps prints regex -> replacement pairs that point
-# them at this organization's, read from the platform's and visits' resources.
+# stash-sync's config builds alarm and function names from Tendwell's
+# organization ID. stash_sync_swaps prints regex -> replacement pairs that
+# point them at this organization's.
 stash_sync_swaps() {
-  local org cluster api
-  org=$(org_id)
-  cluster=$(mass resource get platform-dev-cluster.cluster -o json | jq .payload)
-  api=$(mass resource get visits-dev-api.api -o json | jq -r .payload.id)
-  [ "$org" = tendwell-health ] ||
-    log "warning: stash-sync's target groups and NAT instance ID in automations.yaml are Tendwell's; replace them with this account's"
-  jq -n --arg org "$org" --arg api "$api" --argjson c "$cluster" '{
-    "tendwell-health-": "\($org)-",
-    "-[0-9]{12}\\b": "-\($c.arn | split(":")[4])",
-    "app/tf-lb-[0-9a-f]+/[0-9a-f]+": ($c.load_balancer.arn | sub("^.*:loadbalancer/"; "")),
-    "ApiId: [a-z0-9]+": "ApiId: \($api)"
-  }'
+  jq -n --arg org "$(org_id)" '{"tendwell-health-": "\($org)-"}'
 }
 
 # set_secret <instance> <name> <value>. The value travels in the environment

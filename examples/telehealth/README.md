@@ -82,7 +82,7 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 | chaos-monkey | Weekdays every 2 hours, plans one dev instance in visits, care or billing with made-up params. Plan only, nothing is applied. |
 | upgrade-train | Moves new versions of the app bundles to dev, waits 15 minutes, then proposes them in prod. |
 | stale-proposals | Weekday mornings, a digest of proposals that have waited more than 24 hours. |
-| stash-sync | Every 2 minutes, copies CloudWatch metrics into each instance's health, usage and traffic widgets. |
+| stash-sync | Every 2 minutes, copies CloudWatch metrics into the health, usage and traffic widgets of every instance whose resource type is in its config. |
 | log-results | Reads each deployment's logs and shows the OpenTofu step, its changes and Checkov findings on the deployment. |
 | leaderboard | A leaderboard per team on every environment ("MAX LOC" on visits), from fixed lists until Tendwell's pull requests score them. |
 | oncall | The on-call card on every environment, a rotation per team and stage, from fixed lists until Tendwell has a PagerDuty or incident.io schedule. |
@@ -92,7 +92,7 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 
 | Key | Written by |
 |---|---|
-| `md/v1/health`, `md/v1/usage`, `md/v1/traffic` on the dev instances, and `md/v1/links` on visits-dev, care-dev and billing-dev | stash-sync |
+| `md/v1/health`, `md/v1/usage`, `md/v1/traffic` on the instances that produce a resource type in its config, and `md/v1/links` on the environments of the visits, care and billing apps | stash-sync |
 | Deployment results: `md/v1/step/src`, `md/v1/changes/src`, `md/v1/compliance/src` | log-results |
 | `md/v1/drift` on instances, and `md/v1/changes/drift` on its plans | drift |
 | `md/v1/release` | upgrade-train |
