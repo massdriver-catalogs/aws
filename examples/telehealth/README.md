@@ -76,9 +76,9 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 | drift | Plans opted-in instances hourly or daily (`driftwatch=drift-hourly` or `drift-daily`) and reports drift. Runs on demand with its token. |
 | freeze-guard | Blocks prod deploys outside 08:00 to 17:00 Pacific, every day. Platform Engineering is exempt. |
 | sandbox-on-join | Forks the `sandboxes` template for each person who joins Patient Experience, Clinical, Revenue or Platform Engineering, and removes it when they leave. |
-| statuspage | Public status page at `statuspage.<stage>.<DOMAIN>`, from alarms, deploys and the stash's health and warning banners. |
+| statuspage | Public status page at `statuspage.<stage>.<DOMAIN>/statuspage/`, from alarms, deploys and the stash's health and warning banners. |
 | router | Small reactions with no code, such as logging failed deploys. |
-| cost-explorer | Costs by project, environment, component and team at `cost-explorer.<stage>.<DOMAIN>`. |
+| cost-explorer | Costs by project, environment, component and team at `cost-explorer.<stage>.<DOMAIN>/cost-explorer/`. |
 | chaos-monkey | Weekdays every 2 hours, plans one dev instance in visits, care or billing with made-up params. Plan only, nothing is applied. |
 | upgrade-train | Moves new versions of the app bundles to dev, waits 15 minutes, then proposes them in prod. |
 | stale-proposals | Weekday mornings, a digest of proposals that have waited more than 24 hours. |

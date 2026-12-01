@@ -92,7 +92,7 @@ cmd_flap() {
 }
 
 cmd_links() {
-  json "env:$ENV.md/v1/links" "$(jq -nc --arg v "$VISITS" --arg s "https://statuspage.$STAGE.$DOMAIN/$STAGE/" \
+  json "env:$ENV.md/v1/links" "$(jq -nc --arg v "$VISITS" --arg s "https://statuspage.$STAGE.$DOMAIN/statuspage/$STAGE/" \
     '{links: [{label: "Booking API", url: "\($v)/slots"}, {label: "Status page", url: $s}]}')" --ttl 3600
   say "header links on $ENV"
 }
