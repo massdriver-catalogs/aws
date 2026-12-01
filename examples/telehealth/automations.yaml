@@ -413,41 +413,41 @@ stash-sync:
       # Health comes from each bundle's own alarms. An idle dev instance's
       # error alarms have no data, which is not a problem, so only ALARM
       # changes the dot.
-      - target: {instance: care-dev-app, key: md/v1/health}
+      - target: {instance: care-dev-app, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-care-dev-app-unhealthy}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: billing-dev-app, key: md/v1/health}
+      - target: {instance: billing-dev-app, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-billing-dev-app-unhealthy}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: care-dev-charts, key: md/v1/health}
+      - target: {instance: care-dev-charts, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-care-dev-charts-cpu}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: billing-dev-ledger, key: md/v1/health}
+      - target: {instance: billing-dev-ledger, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-billing-dev-ledger-cpu}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: care-dev-sessions, key: md/v1/health}
+      - target: {instance: care-dev-sessions, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-care-dev-sessions-storage}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: visits-dev-app, key: md/v1/health}
+      - target: {instance: visits-dev-app, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-visits-dev-app-errors}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: visits-dev-notifier, key: md/v1/health}
+      - target: {instance: visits-dev-notifier, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-visits-dev-notifier-errors}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: visits-dev-api, key: md/v1/health}
+      - target: {instance: visits-dev-api, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-visits-dev-api-5xx}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: visits-dev-slots, key: md/v1/health}
+      - target: {instance: visits-dev-slots, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-visits-dev-slots-throttles}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: platform-dev-network, key: md/v1/health}
+      - target: {instance: platform-dev-network, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-platform-dev-network-nat-instance-status}
         text: [{below: 2, text: healthy}, {text: down}]
-      - target: {instance: platform-dev-dns, key: md/v1/health}
+      - target: {instance: platform-dev-dns, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-platform-dev-dns-certificate-expiry}
         text: [{below: 2, text: healthy}, {text: down}]
       # Dead letters mean some reminders didn't go out; the queue still works.
-      - target: {instance: visits-dev-reminders, key: md/v1/health}
+      - target: {instance: visits-dev-reminders, key: md/v1/health, field: state}
         cloudwatch: {alarm: tendwell-health-visits-dev-reminders-dead-letters}
         text: [{below: 2, text: healthy}, {text: degraded}]
 
