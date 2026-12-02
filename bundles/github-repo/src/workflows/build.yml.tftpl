@@ -16,6 +16,8 @@ env:
 jobs:
   secrets:
     runs-on: ubuntu-latest
+    outputs:
+      dockerfile: $${{ steps.dockerfile.outputs.present }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,9 +30,14 @@ jobs:
           curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v$${GITLEAKS_VERSION}/gitleaks_$${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
           ./gitleaks git --redact --verbose .
 
+      # A job's if can't call hashFiles, so the build reads this instead.
+      - name: Find the Dockerfile
+        id: dockerfile
+        run: echo "present=$([ -f Dockerfile ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   build:
     needs: [secrets]
-    if: hashFiles('Dockerfile') != ''
+    if: needs.secrets.outputs.dockerfile == 'true'
     runs-on: ubuntu-latest
     env:
       PUSH: $${{ github.event_name == 'push' }}
