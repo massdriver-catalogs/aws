@@ -16,7 +16,9 @@ trap 'rm -rf "$dir"' EXIT
 git clone --quiet --depth 1 "$SOURCE" "$dir"
 
 for type in "${TYPES[@]}"; do
-  mass resource-type create "$type" >/dev/null 2>&1 || true
+  if ! created=$(mass resource-type create "$type" 2>&1) && ! grep -qi "already" <<<"$created"; then
+    echo "creating $type failed: $created" >&2
+  fi
   # A published version can't change, so one the organization already has is current.
   if out=$(mass resource-type publish "$dir/$type" 2>&1); then
     echo "$out"
