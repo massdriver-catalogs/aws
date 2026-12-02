@@ -72,7 +72,7 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 | Automation | What it does in Tendwell |
 |---|---|
 | autodeploy-downstream | When an upstream instance deploys, deploys the dev instances that depend on it, and proposes the same in prod. Instances opt in with `autodeploy=upstream-changes`. |
-| rollback-on-failure | When a deploy fails on an instance with `autorollback=true`, redeploys its last good deployment. |
+| rollback-on-failure | When a deploy fails on an instance with `autorollback=auto`, plans a rollback to its last good deployment and approves it if the plan deletes and replaces nothing. Otherwise the rollback waits for a person. |
 | drift | Plans opted-in instances hourly or daily (`driftwatch=drift-hourly` or `drift-daily`) and reports drift. Runs on demand with its token. |
 | freeze-guard | Blocks prod deploys outside 08:00 to 17:00 Pacific, every day. Platform Engineering is exempt. |
 | sandbox-on-join | Forks the `sandboxes` template for each person who joins Patient Experience, Clinical, Revenue or Platform Engineering, and removes it when they leave. |
@@ -88,6 +88,10 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 | oncall | The on-call card on every environment, a rotation per team and stage, from fixed lists until Tendwell has a PagerDuty or incident.io schedule. |
 | scorecards | Scores each deployed visits, care and billing instance for production readiness, and each dev instance for hygiene, from drift, Checkov, tests, vulnerabilities, git source, alarms, deploys, on-call and ownership. Rolls the scores up to environments and projects, and compares each prod environment with its dev. |
 
+> [!NOTE]
+> `autodeploy`, `autorollback`, `driftwatch`, and `team` are custom attributes Tendwell creates in [bootstrap.tf](bootstrap.tf).
+> Massdriver doesn't define them; the automations read them.
+
 ### Who writes the stash
 
 | Key | Written by |
@@ -97,6 +101,7 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 | `md/v1/drift` on instances, and `md/v1/changes/drift` on its plans | drift |
 | `md/v1/release` | upgrade-train |
 | `md/v1/step/<automation>` on the deployments they start | rollback-on-failure, autodeploy-downstream, chaos-monkey |
+| `md/v1/step/rollback` and `md/v1/changes/rollback` on failed deployments: the policy, the rollback plan, and what happened | rollback-on-failure |
 | Scorecards and their facts: `md/v1/scorecard/*`, `md/v1/delivery`, `md/v1/reliability`, `md/v1/freshness`, `md/v1/pending`, `md/v1/parity`, `md/v1/ownership` | scorecards |
 | `md/v1/leaderboard`, `md/v1/oncall` | leaderboard and oncall, on every environment in automations.yaml: one board and one rotation per team, with each prod rotation escalating to Platform Engineering |
 

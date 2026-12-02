@@ -7,6 +7,9 @@ autodeploy-downstream:
     # A component opts in with autodeploy=upstream-changes. The team list is
     # what each group is entitled to: a team outside it can set the value, and
     # nothing happens.
+    #
+    # autodeploy is a custom attribute Tendwell creates in bootstrap.tf.
+    # Massdriver doesn't define it; this automation reads it.
     rules:
       # Dev follows its dependencies right away.
       - name: dev-upstream-changes
@@ -32,12 +35,15 @@ autodeploy-downstream:
 rollback-on-failure:
   attributes: {}
   config:
-    # The apps opt in with autorollback=true on their components (bootstrap.tf).
+    # The apps opt in with autorollback=auto on their components (bootstrap.tf).
     # A failed deploy of one goes back to its last good one, so a bad image doesn't
-    # leave Booking, Charting or Claims down while someone looks into it.
+    # leave Booking, Charting or Claims down while someone looks into it. A
+    # rollback whose plan deletes or replaces a resource waits for a person.
+    #
+    # autorollback is a custom attribute Tendwell creates in bootstrap.tf.
+    # Massdriver doesn't define it; this automation reads it.
     attribute:
       key: autorollback
-      value: "true"
 
 drift:
   attributes: {}
@@ -46,6 +52,9 @@ drift:
     # hourly or daily to pick up new bundle releases. Each check's team list is
     # what that group is entitled to: the platform team gets everything, and
     # hourly runs cost plans, so other teams get them only where they matter.
+    #
+    # driftwatch is a custom attribute Tendwell creates in bootstrap.tf.
+    # Massdriver doesn't define it; this automation reads it.
     checks:
       - name: drift-hourly
         schedule: "0 * * * *"
