@@ -97,7 +97,7 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 | `md/v1/drift` on instances, and `md/v1/changes/drift` on its plans | drift |
 | `md/v1/release` | upgrade-train |
 | `md/v1/step/<automation>` on the deployments they start | rollback-on-failure, autodeploy-downstream, chaos-monkey |
-| Scorecards and their facts: `md/v1/scorecard/*`, `md/v1/delivery`, `md/v1/reliability`, `md/v1/currency`, `md/v1/pending`, `md/v1/parity`, `md/v1/ownership` | scorecards |
+| Scorecards and their facts: `md/v1/scorecard/*`, `md/v1/delivery`, `md/v1/reliability`, `md/v1/freshness`, `md/v1/pending`, `md/v1/parity`, `md/v1/ownership` | scorecards |
 | `md/v1/leaderboard`, `md/v1/oncall` | leaderboard and oncall, on every environment in automations.yaml: one board and one rotation per team, with each prod rotation escalating to Platform Engineering |
 
 `md/v1/source` comes from github-deployments, which Tendwell doesn't run yet, so scorecards' `from-git` check stays unknown.

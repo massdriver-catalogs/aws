@@ -1045,7 +1045,7 @@ scorecards:
             stash: md/v1/pending
             pass: .changed == false
           - id: bundle-current
-            stash: md/v1/currency
+            stash: md/v1/freshness
             pass: .days_behind <= 14
           - id: last-deploy-ok
             stash: md/v1/delivery
