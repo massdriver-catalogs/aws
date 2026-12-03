@@ -72,7 +72,7 @@ Tendwell runs these from [massdriver-automations](https://github.com/massdriver-
 | Automation | What it does in Tendwell |
 |---|---|
 | autodeploy-downstream | When an upstream instance deploys, deploys the dev instances that depend on it, and proposes the same in prod. Instances opt in with `autodeploy=upstream-changes`. |
-| rollback-on-failure | When a deploy fails on an instance with `autorollback=auto`, plans a rollback to its last good deployment and approves it if the plan deletes and replaces nothing. Otherwise the rollback waits for a person. |
+| rollback-on-failure | When a deploy fails on an instance with `autorollback=propose`, proposes a rollback to its last good deployment for a person to approve. |
 | drift | Plans opted-in instances hourly or daily (`driftwatch=drift-hourly` or `drift-daily`) and reports drift. Runs on demand with its token. |
 | freeze-guard | Blocks prod deploys outside 08:00 to 17:00 Pacific, every day. Platform Engineering is exempt. |
 | sandbox-on-join | Forks the `sandboxes` template for each person who joins Patient Experience, Clinical, Revenue or Platform Engineering, and removes it when they leave. |

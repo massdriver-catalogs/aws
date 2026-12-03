@@ -35,10 +35,10 @@ autodeploy-downstream:
 rollback-on-failure:
   attributes: {}
   config:
-    # The apps opt in with autorollback=auto on their components (bootstrap.tf).
-    # A failed deploy of one goes back to its last good one, so a bad image doesn't
-    # leave Booking, Charting or Claims down while someone looks into it. A
-    # rollback whose plan deletes or replaces a resource waits for a person.
+    # The apps opt in with autorollback=propose on their components (bootstrap.tf).
+    # A failed deploy of one gets a proposed rollback to its last good one, so
+    # bringing Booking, Charting or Claims back is one approval, and a person
+    # still looks at what the rollback changes before it runs.
     #
     # autorollback is a custom attribute Tendwell creates in bootstrap.tf.
     # Massdriver doesn't define it; this automation reads it.

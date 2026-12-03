@@ -300,11 +300,11 @@ resource "massdriver_organization_settings" "this" {
 # The automations act only on components that opt in with these. Massdriver
 # doesn't define these attributes; the automations read them. Which values do
 # anything for a team is set in automations.yaml. autorollback is a recovery
-# policy, and off is any value that isn't one.
+# policy; a component without it is left alone.
 resource "massdriver_custom_attribute" "automation" {
   for_each = {
     autodeploy   = ["upstream-changes", "hourly", "daily", "off"]
-    autorollback = ["manual", "propose", "auto", "off"]
+    autorollback = ["manual", "propose", "auto"]
     driftwatch   = ["drift-hourly", "drift-daily", "reconcile-proposal-hourly", "reconcile-proposal-daily", "off"]
   }
 
@@ -380,7 +380,7 @@ resource "massdriver_component" "this" {
   bundle_name = each.value.bundle
   attributes = merge(
     { data_classification = contains(local.phi, each.key) ? "phi" : "internal" },
-    contains(local.runtimes, each.key) ? { autodeploy = "upstream-changes", autorollback = "auto" } : {},
+    contains(local.runtimes, each.key) ? { autodeploy = "upstream-changes", autorollback = "propose" } : {},
     contains(local.app_projects, each.value.project) ? { driftwatch = "drift-daily" } : {},
   )
 
