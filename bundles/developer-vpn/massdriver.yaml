@@ -8,7 +8,7 @@ version: 0.0.0
 params:
   examples:
     - __name: Sandbox
-      instance_type: t4g.nano
+      instance_type: t4g.micro
       tunnel_cidr: 10.255.255.0/30
       allowed_source_cidrs:
         - 0.0.0.0/0
@@ -21,12 +21,10 @@ params:
       title: Server size
       description: >-
         One developer's traffic fits on the smallest size.
-        ***t4g.nano ~$3/month, plus ~$3.65/month for its public IP.***
+        ***t4g.micro ~$6/month, plus ~$3.65/month for its public IP.***
       type: string
-      default: t4g.nano
+      default: t4g.micro
       oneOf:
-        - const: t4g.nano
-          title: t4g.nano (2 vCPU, 0.5 GB)
         - const: t4g.micro
           title: t4g.micro (2 vCPU, 1 GB)
     tunnel_cidr:

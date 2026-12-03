@@ -15,7 +15,7 @@ A WireGuard tunnel from one developer's laptop into the environment's VPC. Use i
 
 ## Cost
 
-About $7 a month: ~$3 for a t4g.nano and ~$3.65 for its public IP, plus data sent out of AWS.
+About $10 a month: ~$6 for a t4g.micro and ~$3.65 for its public IP, plus data sent out of AWS.
 
 ## Limits
 
