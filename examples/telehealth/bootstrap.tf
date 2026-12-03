@@ -294,7 +294,7 @@ resource "massdriver_custom_attribute" "data_classification" {
 resource "massdriver_organization_settings" "this" {
   # Every bundle's access is granted below, so app bundles stay with their own project.
   grant_new_bundles_to_all_projects = false
-  default_tags                      = [massdriver_custom_attribute.team.key, massdriver_custom_attribute.data_classification.key]
+  default_tags                      = ["md-organization", massdriver_custom_attribute.team.key, massdriver_custom_attribute.data_classification.key]
 }
 
 # The automations act only on components that opt in with these. Massdriver
