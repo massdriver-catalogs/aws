@@ -662,7 +662,7 @@ log-results:
           - 'By (?:Prisma Cloud|bridgecrew\.io) \| version: (?P<tool_version>\d+\.\d+\.\d+)'
           - 'Passed checks: (?P<passed>\d+), Failed checks: (?P<failed>\d+), Skipped checks: (?P<skipped>\d+)'
         mode: sum
-        key: compliance/src
+        key: compliance/src/checkov
         label: Checkov
         value: >-
           {tool: "checkov", tool_version, passed, failed, skipped} | with_entries(select(.value != null))
@@ -1025,7 +1025,7 @@ scorecards:
             stash: {key: md/v1/source, scope: deployment}
             pass: .commit != null
           - id: checkov-clean
-            stash: {key: md/v1/compliance/src, scope: deployment}
+            stash: {key: md/v1/compliance/src/checkov, scope: deployment}
             pass: .failed == 0
           - id: tests-passed
             stash: {key: md/v1/tests, scope: deployment}
