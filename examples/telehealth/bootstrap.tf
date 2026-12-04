@@ -599,17 +599,23 @@ resource "massdriver_group_policy" "revenue_never_changes_care" {
   group_id = massdriver_group.team["revenue"].id
   effect   = "DENY"
   actions = [
+    "project:design",
+    "project:update",
     "environment:create",
     "environment:update",
     "environment:configure",
     "environment:deploy",
     "environment:decommission",
+    "environment:delete",
     "instance:configure",
     "instance:plan",
     "instance:propose",
     "instance:deploy",
     "instance:decommission",
+    "instance:move",
     "resource:export",
+    "stash:write",
+    "stash:export",
   ]
   conditions = jsonencode({ "md-project" = ["care"] })
 }
