@@ -592,6 +592,28 @@ resource "massdriver_group_policy" "team_own" {
   conditions = jsonencode({ "md-project" = [for p, project in local.projects : p if project.team == each.key] })
 }
 
+# Billing reads Care's API but must never change Care: it holds patient data. A
+# DENY wins over every ALLOW, so this holds even for a Revenue member who is also
+# an organization admin.
+resource "massdriver_group_policy" "revenue_never_changes_care" {
+  group_id = massdriver_group.team["revenue"].id
+  effect   = "DENY"
+  actions = [
+    "environment:create",
+    "environment:update",
+    "environment:configure",
+    "environment:deploy",
+    "environment:decommission",
+    "instance:configure",
+    "instance:plan",
+    "instance:propose",
+    "instance:deploy",
+    "instance:decommission",
+    "resource:export",
+  ]
+  conditions = jsonencode({ "md-project" = ["care"] })
+}
+
 # What the SRE agents may do: read everything, tune dev themselves, and only
 # propose in prod, where a person approves.
 resource "massdriver_group" "sre_agents" {
