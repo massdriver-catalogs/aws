@@ -56,8 +56,9 @@ locals {
   automations = keys(yamldecode(file("${path.module}/automations.yaml")))
 
   stages = {
-    dev  = { name = "Development", prod = false }
-    prod = { name = "Production", prod = true }
+    dev     = { name = "Development", prod = false }
+    staging = { name = "Staging", prod = false }
+    prod    = { name = "Production", prod = true }
   }
 
   # The onboarding project's environments are apps, not stages.

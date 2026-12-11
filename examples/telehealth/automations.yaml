@@ -1003,7 +1003,8 @@ scorecards:
     reliability:
       window: 30d
     parity:
-      - {environment: visits-prod, reference: visits-dev}
+      - {environment: visits-staging, reference: visits-dev}
+      - {environment: visits-prod, reference: visits-staging}
       - {environment: care-prod, reference: care-dev}
       - {environment: billing-prod, reference: billing-dev}
     scorecards:
