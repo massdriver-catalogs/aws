@@ -624,9 +624,9 @@ stash-sync:
 log-results:
   attributes: {}
   config: |
-    # Tendwell's bundles run OpenTofu with Checkov. Each PROVISION and PLAN
-    # shows how its step ran, what it changes, and its Checkov findings as
-    # widgets on the deployment. Every bundle has one step, src.
+    # Each PROVISION and PLAN shows how its step ran and what it changes as
+    # widgets on the deployment. Every bundle has one step, src. Massdriver
+    # writes the Checkov findings itself, from the deployment's attestation.
     actions: [PROVISION, PLAN]
     rules:
       - name: opentofu-step
@@ -655,17 +655,6 @@ log-results:
         label: OpenTofu changes
         value: >-
           {tool: (.tool | ascii_downcase), add: (.add // 0), change: (.change // 0), destroy: (.destroy // 0)}
-
-      - name: checkov
-        detect: 'Passed checks: \d+'
-        patterns:
-          - 'By (?:Prisma Cloud|bridgecrew\.io) \| version: (?P<tool_version>\d+\.\d+\.\d+)'
-          - 'Passed checks: (?P<passed>\d+), Failed checks: (?P<failed>\d+), Skipped checks: (?P<skipped>\d+)'
-        mode: sum
-        key: compliance/src/checkov
-        label: Checkov
-        value: >-
-          {tool: "checkov", tool_version, passed, failed, skipped} | with_entries(select(.value != null))
 
 leaderboard:
   config: |
