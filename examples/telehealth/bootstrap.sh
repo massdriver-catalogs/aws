@@ -528,6 +528,7 @@ cmd_provision() {
   deploy "visits-$stage-api" http-api "$stage" '.subdomain = "visits"'
   deploy "visits-$stage-slots" dynamodb-table "$stage"
   deploy "visits-$stage-reminders" sqs-queue "$stage"
+  deploy "visits-$stage-followups" sqs-queue "$stage"
   deploy "visits-$stage-app" lambda-function "$stage" \
     '.routes = ["GET /health", "GET /slots", "GET /appointments", "GET /appointments/{id}", "POST /appointments"]'
   deploy "visits-$stage-notifier" lambda-function "$stage" \

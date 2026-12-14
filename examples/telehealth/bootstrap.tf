@@ -142,6 +142,7 @@ locals {
         api       = { bundle = "http-api", name = "Booking API" }
         slots     = { bundle = "dynamodb-table", name = "Slots" }
         reminders = { bundle = "sqs-queue", name = "Reminders Queue" }
+        followups = { bundle = "sqs-queue", name = "Follow-ups Queue" }
         app       = { bundle = "tendwell-visits", name = "Visits" }
         notifier  = { bundle = "tendwell-visits", name = "Reminder Sender" }
       }
@@ -152,6 +153,8 @@ locals {
         "api.api -> notifier.api",
         "slots.table -> notifier.table",
         "reminders.queue -> notifier.queue",
+        "reminders.queue -> notifier.notify_queues",
+        "followups.queue -> notifier.notify_queues",
       ]
     }
 
@@ -233,7 +236,7 @@ locals {
   # Anything that stores or carries patient details. Bookings name the patient,
   # so Visits counts as well as charts and claims.
   phi = [
-    "visits-slots", "visits-reminders", "visits-app", "visits-notifier",
+    "visits-slots", "visits-reminders", "visits-followups", "visits-app", "visits-notifier",
     "care-charts", "care-sessions", "care-documents", "care-app",
     "billing-ledger", "billing-claims", "billing-app",
   ]

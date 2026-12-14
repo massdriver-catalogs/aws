@@ -12,6 +12,11 @@ dependencies:
   queue:
     resource_type: aws-sqs-queue@0.0.0
     required: true
+  # The Reminder Sender drains every queue connected here, one Lambda trigger per queue.
+  notify_queues:
+    resource_type: aws-sqs-queue@0.0.0
+    required: false
+    cardinality: many
 
 resources:
   visits:

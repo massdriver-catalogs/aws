@@ -7,11 +7,22 @@ locals {
   # stores. The bundle names each one's type; the connection carries its data.
   runtime_dependencies = ["aws_authentication", "api", "codebase", "network"]
   connected            = try(jsondecode(file("/massdriver/dependencies.json")), {})
-  app_dependencies = {
+  declared = {
     for k, d in try(yamldecode(file("/massdriver/bundle/massdriver.yaml")).dependencies, {}) :
-    k => { type = split("@", d.resource_type)[0], value = local.connected[k] }
+    k => { type = split("@", d.resource_type)[0], many = try(d.cardinality, "one") == "many" }
     if !contains(local.runtime_dependencies, k) && try(local.connected[k], null) != null
   }
+  # A dependency that takes many resources arrives as a map keyed by resource
+  # ID. Each member gets the same policies a single resource would.
+  many_dependencies = merge([
+    for k, d in local.declared : {
+      for id, v in local.connected[k] : "${k}/${id}" => { type = d.type, value = v }
+    } if d.many
+  ]...)
+  app_dependencies = merge(
+    { for k, d in local.declared : k => { type = d.type, value = local.connected[k] } if !d.many },
+    local.many_dependencies,
+  )
 
   # What the function gets from each standard type. Other types pass through
   # only as the app's environment variables.
@@ -53,8 +64,14 @@ locals {
 
   codebase_policy = var.codebase == null ? null : one([for p in var.codebase.registry.policies : p if p.name == "pull"])
 
-  queue_arns    = [for d in values(local.app_dependencies) : d.value.arn if d.type == "aws-sqs-queue"]
-  consume_queue = var.consume_queue && length(local.queue_arns) == 1
+  queue_arns = [for d in values(local.app_dependencies) : d.value.arn if d.type == "aws-sqs-queue"]
+  # An app that takes many queues drains every one of them; otherwise it
+  # drains its only queue.
+  many_queue_arns = { for k, d in local.many_dependencies : k => d.value.arn if d.type == "aws-sqs-queue" }
+  consumed_queues = !var.consume_queue ? {} : (
+    length(local.many_queue_arns) > 0 ? local.many_queue_arns :
+    length(local.queue_arns) == 1 ? { queue = local.queue_arns[0] } : {}
+  )
 
   # An application running on this bundle declares its own variables in its
   # app block; Massdriver renders them here before the step runs.
@@ -207,8 +224,8 @@ resource "aws_lambda_function" "main" {
       error_message = "This function runs in ${local.region}, the HTTP API's region, but these connected resources are elsewhere: ${join(", ", local.wrong_region)}. Connect ones from ${local.region}."
     }
     precondition {
-      condition     = !var.consume_queue || length(local.queue_arns) == 1
-      error_message = "Consume from the queue is on, so the app needs exactly one SQS queue connected; it has ${length(local.queue_arns)}."
+      condition     = !var.consume_queue || length(local.consumed_queues) > 0
+      error_message = "Consume from the queue is on, so the app needs exactly one SQS queue connected, or at least one in a dependency that takes many. It has ${length(local.queue_arns)} single queues and no many queues."
     }
     precondition {
       condition     = length(local.app_secrets) == 0
@@ -260,7 +277,7 @@ resource "aws_lambda_permission" "api" {
 }
 
 resource "aws_lambda_event_source_mapping" "queue" {
-  for_each         = local.consume_queue ? { queue = local.queue_arns[0] } : {}
+  for_each         = local.consumed_queues
   event_source_arn = each.value
   function_name    = aws_lambda_function.main.arn
   batch_size       = 10
