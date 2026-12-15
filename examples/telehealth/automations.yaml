@@ -478,6 +478,7 @@ stash-sync:
       # approximate reads per second for small items.
       - resource_type: aws-dynamodb-table
         cloud_id: .payload.name
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: rps
         cloudwatch: {namespace: AWS/DynamoDB, metric: ConsumedReadCapacityUnits, dimensions: {TableName: "{{cloud_id}}"}, stat: Sum}
@@ -485,6 +486,7 @@ stash-sync:
         default: 0
       - resource_type: aws-dynamodb-table
         cloud_id: .payload.name
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: errors_5m
         cloudwatch: {namespace: AWS/DynamoDB, metric: ReadThrottleEvents, dimensions: {TableName: "{{cloud_id}}"}, stat: Sum, period: 5m}
@@ -500,6 +502,7 @@ stash-sync:
       # alarm.
       - resource_type: aws-http-api
         cloud_id: .payload.id
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: rps
         cloudwatch: {namespace: AWS/ApiGateway, metric: Count, dimensions: {ApiId: "{{cloud_id}}"}, stat: Sum}
@@ -507,12 +510,14 @@ stash-sync:
         default: 0
       - resource_type: aws-http-api
         cloud_id: .payload.id
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: errors_5m
         cloudwatch: {namespace: AWS/ApiGateway, metric: 5xx, dimensions: {ApiId: "{{cloud_id}}"}, stat: Sum, period: 5m}
         default: 0
       - resource_type: aws-http-api
         cloud_id: .payload.id
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: p95_ms
         cloudwatch: {namespace: AWS/ApiGateway, metric: Latency, dimensions: {ApiId: "{{cloud_id}}"}, stat: p95}
@@ -526,6 +531,7 @@ stash-sync:
       # The cluster's load balancer, which every ECS app shares.
       - resource_type: aws-ecs-cluster
         cloud_id: .payload.load_balancer.arn | split(":loadbalancer/") | last
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: rps
         cloudwatch: {namespace: AWS/ApplicationELB, metric: RequestCount, stat: Sum, dimensions: {LoadBalancer: "{{cloud_id}}"}}
@@ -533,12 +539,14 @@ stash-sync:
         default: 0
       - resource_type: aws-ecs-cluster
         cloud_id: .payload.load_balancer.arn | split(":loadbalancer/") | last
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: errors_5m
         cloudwatch: {namespace: AWS/ApplicationELB, metric: HTTPCode_Target_5XX_Count, stat: Sum, period: 5m, dimensions: {LoadBalancer: "{{cloud_id}}"}}
         default: 0
       - resource_type: aws-ecs-cluster
         cloud_id: .payload.load_balancer.arn | split(":loadbalancer/") | last
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: p95_ms
         cloudwatch: {namespace: AWS/ApplicationELB, metric: TargetResponseTime, stat: p95, dimensions: {LoadBalancer: "{{cloud_id}}"}}
@@ -570,6 +578,7 @@ stash-sync:
       - {resource_type: tendwell-visits-api, key: md/v1/usage, field: label, value: p95 ms of the 10s timeout}
       - resource_type: tendwell-visits-api
         cloud_id: '"tendwell-health-\(.instance.id)"'
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: rps
         cloudwatch: {namespace: AWS/Lambda, metric: Invocations, dimensions: {FunctionName: "{{cloud_id}}"}, stat: Sum}
@@ -577,6 +586,7 @@ stash-sync:
         default: 0
       - resource_type: tendwell-visits-api
         cloud_id: '"tendwell-health-\(.instance.id)"'
+        stash: {connection: '.connections[]'}
         key: md/v1/traffic
         field: errors_5m
         cloudwatch: {namespace: AWS/Lambda, metric: Errors, dimensions: {FunctionName: "{{cloud_id}}"}, stat: Sum, period: 5m}

@@ -73,7 +73,7 @@ Things that bite:
 | statuspage | `mass alpha stash set visits-dev-app.md/v1/health down` | The component goes to an outage on `https://statuspage.dev.$DOMAIN/dev/` (JSON at `https://statuspage.dev.$DOMAIN/api/status.json`). `healthy` brings it back. A `warning` or `error` banner on a dev environment shows as a notice. |
 | sandbox-on-join | Add a person in `sandbox_owners` (`terraform.tfvars.json`) to a team group. | An environment `sandboxes-<email local part>` forked from the template, with `owner` and `sandbox=true`. It isn't deployed (`deploy: false`). Remove them and it's deleted. Service accounts are ignored. |
 | chaos-monkey | `curl -X POST -H "Authorization: Bearer $CHAOS_TOKEN" "https://chaos-monkey.dev.$DOMAIN/chaos-monkey/run?strategy=preset"` (also `merge`, `mutate`, `gibberish`) | One PLAN on a random visits, care or billing dev instance with made-up params, and `md/v1/step/chaos-monkey` on it. Gibberish is usually refused by the bundle's schema, and the log says so. |
-| stash-sync | `demo/sim.sh traffic 5` | `md/v1/health`, `md/v1/usage` and `md/v1/traffic` on the dev instances, rewritten every two minutes. |
+| stash-sync | `demo/sim.sh traffic 5` | `md/v1/health` and `md/v1/usage` on the dev instances and `md/v1/traffic` on the lines out of them, rewritten every two minutes. Hover a line to see its numbers. |
 | log-results | Deploy, plan or break any instance. | `md/v1/step/src`, `md/v1/changes/src` and `md/v1/compliance/src` on the deployment. A failed step's message is the OpenTofu error. |
 | leaderboard | Nothing to do: it writes a fixed list every 15 minutes. Check with `mass alpha stash get visits-dev.md/v1/leaderboard`. | A leaderboard card on every environment, one per team: "⚡ MAX LOC ⚡" on visits, "Most tests added" on care, "Most reviews" on billing, "Most deploys" on platform and apps, and so on. Each write lasts three intervals, so the card empties about 45 minutes after the automation stops. A route with `pull_requests` instead of `static` scores real pull requests once the instance has a `GITHUB_TOKEN` secret. |
 | oncall | Nothing to do: it writes a fixed list every two minutes. Check with `mass alpha stash get visits-dev.md/v1/oncall`. | The on-call card on every environment: a rotation per team and stage, such as "Visits on call" with Dana Smith (primary) on visits-dev and Ines Moreau (primary) on visits-prod. Prod rotations escalate to Platform Engineering. Each write lasts three intervals, so the card empties about six minutes after the automation stops. A `pagerduty` or `incident_io` route reads a real schedule once the instance has `PAGERDUTY_TOKEN` or `INCIDENT_IO_API_KEY`. |
@@ -86,7 +86,7 @@ Things that bite:
 
 | Key | Written by |
 |---|---|
-| `md/v1/health`, `md/v1/usage`, `md/v1/traffic` on the dev instances, and `md/v1/links` on visits-dev, care-dev and billing-dev | stash-sync |
+| `md/v1/health` and `md/v1/usage` on the dev instances, `md/v1/traffic` on the connections out of them, and `md/v1/links` on visits-dev, care-dev and billing-dev | stash-sync |
 | Deployment results: `md/v1/step/src`, `md/v1/changes/src`, `md/v1/compliance/src` | log-results |
 | `md/v1/drift` on instances, and `md/v1/changes/drift` on its plans | drift |
 | `md/v1/release` | upgrade-train |
@@ -121,7 +121,7 @@ Widgets read well-known stash keys. `md/` is reserved: the server rejects an `md
 |---|---|---|
 | `md/v1/health` | instance | status dot: `healthy`, `degraded`, `down` |
 | `md/v1/usage` | instance | usage bar: `{"value": 37, "max": 100, "label": "connections"}` |
-| `md/v1/traffic` | instance | traffic on the lines that leave it: `{"rps": 240, "errors_5m": 2, "p95_ms": 180}` |
+| `md/v1/traffic` | connection | traffic on one line, in one environment: `{"rps": 240, "errors_5m": 2, "p95_ms": 180}` |
 | `md/v1/banner` | environment | banner: `{"message": "...", "level": "info"}` (`warning`, `error`) |
 | `md/v1/links` | environment | header buttons: `{"links": [{"label": "Runbook", "url": "https://..."}]}` |
 | `md/v1/step/{step}`, `md/v1/changes/{step}`, `md/v1/compliance/{step}`, `md/v1/tests`, `md/v1/source`, ... | deployment | deployment results |
@@ -143,7 +143,12 @@ An instance note that turns red with health:
 ```liquid
 {% assign h = instance.stash["md/v1/health"] | default: "unknown" %}
 {% case h %}{% when "healthy" %}🟢{% when "degraded" %}🟡{% when "down" %}🔴{% else %}⚪{% endcase %} **{{ h | upcase }}**
-{% assign t = instance.stash["md/v1/traffic"] %}{% if t %} · {{ t.rps }} req/s{% endif %}
+```
+
+A line note with that line's traffic:
+
+```liquid
+{% assign t = connection.stash["md/v1/traffic"] %}{% if t %}{{ t.rps }} req/s · {{ t.errors_5m }} errors in 5m{% else %}no traffic{% endif %}
 ```
 
 ## When something is stuck
