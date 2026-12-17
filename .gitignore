@@ -17,3 +17,5 @@ crash.log
 examples/*/.dev-versions
 # bootstrap.sh env writes the Rocketsled servers' Massdriver keys here
 examples/*/.env
+
+.claude/massdriver.local.md
