@@ -743,6 +743,10 @@ cmd_teardown() {
   org=$(org_id)
   account=$(aws sts get-caller-identity --query Account --output text)
 
+  # Protected prod environments refuse to decommission.
+  (cd "$HERE" && tofu init -input=false >/dev/null &&
+    TF_VAR_organization_id=$org tofu apply -input=false -auto-approve -var protect_prod=false -target=massdriver_environment.this)
+
   # sandbox-on-join forks these from the template, outside bootstrap.tf. Their
   # workspaces run on the platform's dev cluster, so they go first.
   for env in $(mass environment list sandboxes -o json 2>/dev/null | jq -r '(. // [])[] | select(.id != "sandboxes-template") | .id'); do
@@ -753,7 +757,7 @@ cmd_teardown() {
   decommission sandboxes-template
 
   # Apps first: the platform's zone and cluster hold their records and rules.
-  for stage in dev prod; do
+  for stage in dev staging prod; do
     for project in billing care visits; do decommission "$project-$stage"; done
     if [ "$stage" = dev ]; then
       decommission automations-main
