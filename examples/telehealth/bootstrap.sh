@@ -449,7 +449,9 @@ onboard() {
 # automation_params <automation>: its settings from automations.yaml, with
 # group names swapped for the IDs the forms take.
 automation_params() {
-  local swaps='{}'
+  local swaps='{}' tag=${AUTOMATIONS_TAG:-0.3.0}
+  # rollback-on-failure's bundle already writes its config under its name, which only newer images read.
+  [ "$1" != rollback-on-failure ] || tag=latest
   [ "$1" != stash-sync ] || swaps=$(stash_sync_swaps)
   echo ". + $(python3 -c '
 import json, re, sys, yaml
@@ -460,7 +462,7 @@ print(json.dumps(params))' "$HERE/automations.yaml" "$1" "$swaps")
     | $(cd "$HERE" && tofu output -json group_ids) as \$ids
     | if (.config | type) == \"object\" and .config.sandboxes then .config.sandboxes |= map(.group = (\$ids[.group] // .group)) end
     | if (.config | type) == \"object\" and .config.exempt_groups then .config.exempt_groups |= map(\$ids[.] // .) end
-    | .image.tag = \"${AUTOMATIONS_TAG:-0.3.0}\""
+    | .image.tag = \"$tag\""
 }
 
 # stash-sync's config builds alarm and function names from Tendwell's
