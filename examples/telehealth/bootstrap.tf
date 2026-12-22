@@ -153,7 +153,6 @@ locals {
         "api.api -> notifier.api",
         "slots.table -> notifier.table",
         "reminders.queue -> notifier.queue",
-        "reminders.queue -> notifier.notify_queues",
         "followups.queue -> notifier.notify_queues",
       ]
     }
