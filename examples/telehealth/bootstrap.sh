@@ -27,6 +27,7 @@
 #   COST_ALLOCATION_TAGS  md-instance, md-package or both, comma-separated: activate them as AWS
 #                     cost allocation tags so the report carries them      (costs; payer account only)
 #   ANTHROPIC_API_KEY the key Jimmy, the SRE agent, calls Claude with   (provision dev)
+#   AUTOMATIONS_TAG   automations image tag; default 0.3.0, the last image that reads the bundles' config  (provision dev)
 #   AGENT_IMAGE       Jimmy's image; default: the ecs-agent bundle's      (provision dev)
 #   ANTHROPIC_API_KEY, GH_TOKEN  optional secrets for a sandbox's workspace     (sandbox)
 
@@ -458,7 +459,8 @@ for pattern, value in json.loads(sys.argv[3]).items():
 print(json.dumps(params))' "$HERE/automations.yaml" "$1" "$swaps")
     | $(cd "$HERE" && tofu output -json group_ids) as \$ids
     | if (.config | type) == \"object\" and .config.sandboxes then .config.sandboxes |= map(.group = (\$ids[.group] // .group)) end
-    | if (.config | type) == \"object\" and .config.exempt_groups then .config.exempt_groups |= map(\$ids[.] // .) end"
+    | if (.config | type) == \"object\" and .config.exempt_groups then .config.exempt_groups |= map(\$ids[.] // .) end
+    | .image.tag = \"${AUTOMATIONS_TAG:-0.3.0}\""
 }
 
 # stash-sync's config builds alarm and function names from Tendwell's
