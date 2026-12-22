@@ -273,7 +273,11 @@ cmd_publish() {
   "$CATALOG/scripts/publish-massdriver-types.sh"
   for dir in "$CATALOG"/platforms/*/ "$CATALOG"/resource-types/*/; do publish_type "${dir%/}"; done
   for app in "${APPS[@]}"; do publish_type "$HERE/applications/$app/resource-type"; done
-  for dir in "$CATALOG"/bundles/*/; do publish_bundle "${dir%/}"; done
+  for dir in "$CATALOG"/bundles/*/; do
+    # Bundles from another example's organization; bootstrap.tf leaves them out of Tendwell's.
+    case "$(basename "$dir")" in lab-box | ecs-scaling-policy) continue ;; esac
+    publish_bundle "${dir%/}"
+  done
   for app in "${APPS[@]}"; do publish_bundle "$HERE/applications/$app/bundle"; done
 }
 
@@ -771,7 +775,7 @@ cmd_teardown() {
     decommission "platform-$stage"
   done
   for app in "${APPS[@]}"; do
-    release "$org" "apps-$app-" "$app-dev" "$app-prod"
+    release "$org" "apps-$app-" "$app-dev" "$app-staging" "$app-prod"
     # Drop the connections to the onboarding credential before bootstrap.tf deletes it.
     for component in project repo; do
       mass instance remote-reference remove "apps-$app-$component" massdriver >/dev/null 2>&1 || true
