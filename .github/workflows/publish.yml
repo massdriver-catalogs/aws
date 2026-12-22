@@ -114,8 +114,15 @@ jobs:
             name=$(awk '/^name:/ { print $2; exit }' "$dir/massdriver.yaml")
             mass repository create "$name" -t resource-type >/dev/null 2>&1 || true
             if ! out=$(mass resource-type publish "$dir" 2>&1); then
-              grep -q "already exists" <<<"$out" || { echo "$out" >&2; exit 1; }
-              out="$name is already published"
+              if grep -q "already exists" <<<"$out"; then
+                out="$name is already published"
+              elif grep -q "Repository is immutable" <<<"$out"; then
+                # 0.0.0 locks once another version of the bundle exists; ship changes to it with a version bump.
+                echo "::warning title=Skipped $name::0.0.0 is locked because other versions are published"
+                continue
+              else
+                echo "$out" >&2; exit 1
+              fi
             fi
             echo "$out"
           done
