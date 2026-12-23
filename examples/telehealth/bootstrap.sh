@@ -452,12 +452,16 @@ automation_params() {
   local swaps='{}' tag=${AUTOMATIONS_TAG:-0.3.0}
   # rollback-on-failure's bundle already writes its config under its name, which only newer images read.
   [ "$1" != rollback-on-failure ] || tag=latest
-  [ "$1" != stash-sync ] || swaps=$(stash_sync_swaps)
+  # stash-sync's metrics need a newer image, which reads each automation's config under its name.
+  [ "$1" != stash-sync ] || { swaps=$(stash_sync_swaps); tag=latest; }
   echo ". + $(python3 -c '
 import json, re, sys, yaml
 params = yaml.safe_load(open(sys.argv[1]))[sys.argv[2]]
 for pattern, value in json.loads(sys.argv[3]).items():
     params["config"] = re.sub(pattern, value, params["config"])
+if sys.argv[2] == "stash-sync":
+    body = "".join("  " + l if l.strip() else l for l in params["config"].splitlines(True))
+    params["config"] = "stash-sync:\n  signing_secret_env: MASSDRIVER_SIGNING_SECRET\n" + body
 print(json.dumps(params))' "$HERE/automations.yaml" "$1" "$swaps")
     | $(cd "$HERE" && tofu output -json group_ids) as \$ids
     | if (.config | type) == \"object\" and .config.sandboxes then .config.sandboxes |= map(.group = (\$ids[.group] // .group)) end
